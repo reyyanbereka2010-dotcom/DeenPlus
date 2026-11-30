@@ -5,6 +5,13 @@
 //  Created by Reyyan Bereka on 9/6/26.
 //
 
+/**
+ * [INPUT]: depends on Foundation, Combine, SurahMetadata, Reciter, and TranslationVoice
+ * [OUTPUT]: exports VoiceDownloadManager for offline audio downloads and disk usage tracking
+ * [POS]: audio download manager under Deen+/Managers/Quran/
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+
 import Foundation
 import Combine
 
@@ -30,8 +37,16 @@ final class VoiceDownloadManager: ObservableObject {
         let docs = fileManager.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let folder = docs.appendingPathComponent("VoiceAudioDownloads", isDirectory: true)
         if !fileManager.fileExists(atPath: folder.path) {
-            try? fileManager.createDirectory(at: folder, withIntermediateDirectories: true)
+            try? fileManager.createDirectory(
+                at: folder,
+                withIntermediateDirectories: true,
+                attributes: [.protectionKey: FileProtectionType.completeUnlessOpen]
+            )
         }
+        var resourceValues = URLResourceValues()
+        resourceValues.isExcludedFromBackup = true
+        var mutableFolder = folder
+        try? mutableFolder.setResourceValues(resourceValues)
         return folder
     }
 
@@ -140,19 +155,8 @@ final class VoiceDownloadManager: ObservableObject {
                     guard let remoteURL = reciter.ayahURL(surahId: surahId, ayahNumber: ayah) else { continue }
                     let destURL = self.reciterAyahURL(reciter: reciter, surahId: surahId, ayahNumber: ayah)
 
-                    do {
-                        let (tempURL, response) = try await URLSession.shared.download(from: remoteURL)
-                        if let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) {
-                            if FileManager.default.fileExists(atPath: destURL.path) {
-                                try? FileManager.default.removeItem(at: destURL)
-                            }
-                            try FileManager.default.moveItem(at: tempURL, to: destURL)
-                            successAyahs += 1
-                        }
-                    } catch {
-                        #if DEBUG
-                        print("Error downloading \(surahId):\(ayah):", error)
-                        #endif
+                    if await Self.downloadAudioFile(from: remoteURL, to: destURL) {
+                        successAyahs += 1
                     }
                 }
 
@@ -176,14 +180,63 @@ final class VoiceDownloadManager: ObservableObject {
 
     // MARK: - Download Operations
 
+    nonisolated private static func downloadAudioFile(from remoteURL: URL, to destURL: URL) async -> Bool {
+        var request = URLRequest(url: remoteURL)
+        request.timeoutInterval = 30
+
+        do {
+            let (tempURL, response) = try await URLSession.shared.download(for: request)
+            defer {
+                if FileManager.default.fileExists(atPath: tempURL.path) {
+                    try? FileManager.default.removeItem(at: tempURL)
+                }
+            }
+
+            guard let http = response as? HTTPURLResponse,
+                  (200...299).contains(http.statusCode) else {
+                return false
+            }
+
+            if let contentType = http.value(forHTTPHeaderField: "Content-Type")?.lowercased(),
+               !contentType.contains("audio/"),
+               !contentType.contains("application/octet-stream") {
+                return false
+            }
+
+            let attrs = try FileManager.default.attributesOfItem(atPath: tempURL.path)
+            let fileSize = (attrs[.size] as? NSNumber)?.int64Value ?? 0
+            guard fileSize > 0 else {
+                return false
+            }
+
+            if FileManager.default.fileExists(atPath: destURL.path) {
+                try? FileManager.default.removeItem(at: destURL)
+            }
+            try FileManager.default.moveItem(at: tempURL, to: destURL)
+            try? FileManager.default.setAttributes(
+                [.protectionKey: FileProtectionType.completeUnlessOpen],
+                ofItemAtPath: destURL.path
+            )
+            return true
+        } catch {
+            #if DEBUG
+            print("Audio download error (\(remoteURL.lastPathComponent)):", error)
+            #endif
+            return false
+        }
+    }
+
     func downloadReciterSurah(reciter: Reciter, surahId: Int) {
+        guard (1...114).contains(surahId) else { return }
+        let totalAyahs = SurahMetadata.get(surahId).totalAyahs
+        guard totalAyahs > 0 else { return }
+
         let key = "reciter_\(reciter.rawValue)_\(surahId)"
         guard !activeDownloads.contains(key) else { return }
 
         activeDownloads.insert(key)
         downloadProgress[key] = 0.05
 
-        let totalAyahs = SurahMetadata.get(surahId).totalAyahs
         Task.detached(priority: .userInitiated) {
             var successCount = 0
             for ayah in 1...totalAyahs {
@@ -191,19 +244,8 @@ final class VoiceDownloadManager: ObservableObject {
                 guard let remoteURL = reciter.ayahURL(surahId: surahId, ayahNumber: ayah) else { continue }
                 let destURL = await self.reciterAyahURL(reciter: reciter, surahId: surahId, ayahNumber: ayah)
 
-                do {
-                    let (tempURL, response) = try await URLSession.shared.download(from: remoteURL)
-                    if let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) {
-                        if FileManager.default.fileExists(atPath: destURL.path) {
-                            try? FileManager.default.removeItem(at: destURL)
-                        }
-                        try FileManager.default.moveItem(at: tempURL, to: destURL)
-                        successCount += 1
-                    }
-                } catch {
-                    #if DEBUG
-                    print("Error downloading surah \(surahId) ayah \(ayah):", error)
-                    #endif
+                if await Self.downloadAudioFile(from: remoteURL, to: destURL) {
+                    successCount += 1
                 }
                 let progress = Double(ayah) / Double(totalAyahs)
                 await MainActor.run {
@@ -215,13 +257,16 @@ final class VoiceDownloadManager: ObservableObject {
     }
 
     func downloadTranslationSurah(voice: TranslationVoice, surahId: Int) {
+        guard (1...114).contains(surahId) else { return }
+        let totalAyahs = SurahMetadata.get(surahId).totalAyahs
+        guard totalAyahs > 0 else { return }
+
         let key = "translation_\(voice.rawValue)_\(surahId)"
         guard !activeDownloads.contains(key) else { return }
 
         activeDownloads.insert(key)
         downloadProgress[key] = 0.05
 
-        let totalAyahs = SurahMetadata.get(surahId).totalAyahs
         Task.detached(priority: .userInitiated) {
             var successCount = 0
             for ayah in 1...totalAyahs {
@@ -229,16 +274,9 @@ final class VoiceDownloadManager: ObservableObject {
                 guard let remoteURL = voice.audioUrl(surah: surahId, ayah: ayah) else { continue }
                 let destURL = await self.translationAyahURL(voice: voice, surahId: surahId, ayahNumber: ayah)
 
-                do {
-                    let (tempURL, response) = try await URLSession.shared.download(from: remoteURL)
-                    if let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) {
-                        if FileManager.default.fileExists(atPath: destURL.path) {
-                            try? FileManager.default.removeItem(at: destURL)
-                        }
-                        try FileManager.default.moveItem(at: tempURL, to: destURL)
-                        successCount += 1
-                    }
-                } catch {}
+                if await Self.downloadAudioFile(from: remoteURL, to: destURL) {
+                    successCount += 1
+                }
                 let progress = Double(ayah) / Double(totalAyahs)
                 await MainActor.run {
                     self.downloadProgress[key] = progress

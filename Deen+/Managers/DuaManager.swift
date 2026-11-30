@@ -5,6 +5,13 @@
 //  Created by Reyyan Bereka on 9/9/26.
 //
 
+/**
+ * [INPUT]: depends on Foundation, Network, and Combine
+ * [OUTPUT]: exports DuaManager, DuaItem, and DuaCategory for offline and synced duas
+ * [POS]: dua repository and offline cache manager under Deen+/Managers/
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+
 import Foundation
 import Network
 import Combine
@@ -81,8 +88,16 @@ final class DuaManager: ObservableObject {
         let paths = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
         let dir = paths[0].appendingPathComponent("DeenDuas", isDirectory: true)
         if !FileManager.default.fileExists(atPath: dir.path) {
-            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try? FileManager.default.createDirectory(
+                at: dir,
+                withIntermediateDirectories: true,
+                attributes: [.protectionKey: FileProtectionType.completeUnlessOpen]
+            )
         }
+        var resourceValues = URLResourceValues()
+        resourceValues.isExcludedFromBackup = true
+        var mutableDir = dir
+        try? mutableDir.setResourceValues(resourceValues)
         return dir.appendingPathComponent(cacheFileName)
     }
 
@@ -102,8 +117,20 @@ final class DuaManager: ObservableObject {
 
     private func saveDuasToCache(_ items: [DuaItem]) {
         if let data = try? JSONEncoder().encode(items) {
-            try? data.write(to: cacheFileURL, options: .atomic)
+            try? data.write(to: cacheFileURL, options: [.atomic, .completeFileProtection])
         }
+    }
+
+    private static func isValidRemoteDua(_ item: DuaItem) -> Bool {
+        let id = item.id.trimmingCharacters(in: .whitespacesAndNewlines)
+        let title = item.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let arabic = item.arabic.trimmingCharacters(in: .whitespacesAndNewlines)
+        let translation = item.translation.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !id.isEmpty && id.count <= 64 &&
+            !title.isEmpty && title.count <= 200 &&
+            !arabic.isEmpty && arabic.count <= 4000 &&
+            !translation.isEmpty && translation.count <= 4000 &&
+            (1...1000).contains(item.targetCount)
     }
 
     // MARK: - Online Syncing (Wi-Fi or Cellular)
@@ -124,13 +151,19 @@ final class DuaManager: ObservableObject {
 
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
-            if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 {
+            if let httpResponse = response as? HTTPURLResponse,
+               httpResponse.statusCode == 200,
+               data.count <= 512_000 {
                 let onlineItems = try JSONDecoder().decode([DuaItem].self, from: data)
-                if !onlineItems.isEmpty {
-                    // Merge online items with default items, preserving user additions
+                let validItems = onlineItems.filter(Self.isValidRemoteDua)
+                if !validItems.isEmpty {
+                    // Only append unseen validated items; never overwrite built-in duas
+                    let protectedIds = Set(defaultBuiltinDuas.map(\.id))
                     var existingMap = Dictionary(uniqueKeysWithValues: self.duas.map { ($0.id, $0) })
-                    for item in onlineItems {
-                        existingMap[item.id] = item
+                    for item in validItems where !protectedIds.contains(item.id) {
+                        if existingMap[item.id] == nil {
+                            existingMap[item.id] = item
+                        }
                     }
                     let merged = Array(existingMap.values)
                     self.duas = merged

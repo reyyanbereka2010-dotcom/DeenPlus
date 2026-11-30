@@ -1,69 +1,75 @@
-[https:testflight.apple.comjoin6vMXUX.txt](https://github.com/user-attachments/files/32408303/https.testflight.apple.comjoin6vMXUX.txt)
-<img src="https://github.com/user-attachments/assets/8d1d13d5-f0eb-4949-93fc-bfcf7cbbaf53" alt="Deen+ App Icon" width="120" height="120" align="right" style="border: none; border-style: none; box-shadow: none; display: block; background: transparent;">
+<div align="center">
+  <img src="https://github.com/user-attachments/assets/8d1d13d5-f0eb-4949-93fc-bfcf7cbbaf53" alt="Deen+ app icon" width="120">
 
-<h1 style="border-bottom: none; margin-top: 0;">Deen+</h1>
+  # Deen+
 
+  An offline Islamic prayer and Quran app for iPhone.
 
+  [TestFlight](https://testflight.apple.com/join/6vMXUXMy) · [Releases](https://github.com/reyyanbereka2010-dotcom/DeenPlus/releases) · [Contributing](CONTRIBUTING.md)
+</div>
 
+## Overview
 
-
-
-A offline iOS Islamic prayer app made with SwiftUI.
-
----
+Deen+ keeps essential worship tools available on-device. Prayer calculations, Quran reading, recitation downloads, bookmarks, and Qibla direction work without a required server account.
 
 ## Features
 
-- **Offline Prayer Times**: Mathematical & astronomical calculations locally on-device.
-- 13 worldwide calculation authorities (ISNA, MWL, Makkah, Egypt, Karachi, Singapore, Dubai, etc.), multiple Asr schools (Standard / Hanafi), and high-latitude adjustment rules.
-- **Adhan & Notifications**: Local prayer notifications with customizable reminder and custom adhan audio.
-- **Complete Holy Quran**:
-  - Offline surah reading with Uthmanic Hafs script.
-  - Surah audio recitation and background audio playback.
-  - Download surahs for full offline access.
-  - Verse bookmarks and reading progress tracking.
-- **Qibla Finder**
-- **Digital Tasbih**: Haptic-feedback dhikr counter
+- Prayer times with 13 calculation authorities, Standard and Hanafi Asr settings, and high-latitude rules.
+- Local prayer notifications with configurable reminders and adhan audio.
+- Offline Quran reading with Uthmanic Hafs script, recitation playback, downloads, bookmarks, and reading progress.
+- Qibla finder with device location and compass support.
+- Digital Tasbih with haptic feedback.
+- Home-screen widget and Live Activity support for prayer information.
+- Appearance customization, including alternate app icon themes.
 
----
+## Requirements
 
-## Architecture
+- macOS with Xcode that supports the deployment target in the project.
+- An iPhone running iOS 17.0 or later for the current app target.
+- A connected device is required for device-only features such as notifications, location, compass, audio playback, widgets, and Live Activities.
 
-- **Platform**: iOS 26.0+
-- **Language**: Swift 5.9+
-- **Framework**: SwiftUI, CoreLocation, UserNotifications, AVFoundation, Combine
-- **Architecture**: MVVM with ObservableObject managers
-- **Project Structure**: Xcode Synchronized File Groups
+The project does not use a separate package manager, backend, database, or Docker service. Xcode resolves the project dependencies directly.
 
----
+## Build and run
 
-## Getting Started
+```bash
+git clone https://github.com/reyyanbereka2010-dotcom/DeenPlus.git
+cd DeenPlus
+xcodebuild -project "Deen+.xcodeproj" -scheme "Deen+" -resolvePackageDependencies
+open "Deen+.xcodeproj"
+```
 
-**Method 1**
+In Xcode, choose the `Deen+` scheme and an available simulator or connected device, then press **Run** (`Cmd + R`). The `DeenWidget` scheme builds the widget target separately.
 
-1. clone this repository:
-   ```bash
-   git clone https://github.com/<your-username>/<your-repo-name>.git
-   cd <your-repo-name>
-   ```
-2. open `Deen+.xcodeproj` in Xcode 15 or later:
-   ```bash
-   open Deen+.xcodeproj
-   ```
-3. select an iOS Simulator or connected device and hit **Run** (`Cmd + R`).
+For a local device build and install, use the existing script only when the named device `MiPhone` is connected and trusted:
 
-**Method 2** (need a PC if on iOS 26-26.6.1)
-1. download ipa from [releases](https://github.com/reyyanbereka2010-dotcom/DeenPlus/releases)
-2. sideload using [this](https://docs.sidestore.io/docs/installation/install) guide
-!!! FOR IOS 27+ USE SIDEINSTALLER (but not really reliable) so do method 3 instead
+```bash
+./install.sh
+```
 
-**Method 3** **(RECOMMENDED)**
-1. install Testflight from App store
-2. click [this](https://testflight.apple.com/join/6vMXUXMy) link
-3. done!
+The script installs the app without launching it. It is not part of automated workspace setup.
 
----
+## Project structure
+
+| Path | Purpose |
+| --- | --- |
+| `Deen+/` | Main SwiftUI application, managers, models, views, and bundled resources |
+| `DeenWidget/` | Widget extension and prayer widget views |
+| `Deen+Tests/` | Offline unit tests for prayer calculations and Quran/Hijri metadata |
+| `Deen+.xcodeproj/` | Xcode project, shared schemes, and build configurations |
+| `.paradev/` | Repeatable workspace setup configuration |
+| `.github/` | CI workflow, release configuration, and release notes template |
+
+The app uses SwiftUI with ObservableObject-based managers. Core frameworks include CoreLocation, UserNotifications, AVFoundation, and Combine.
+
+## Privacy and offline behavior
+
+Prayer calculations and Quran content are designed to run locally. Location is used for location-aware prayer times and Qibla direction. The app requests notification, location, and motion-related access only when the associated feature needs it.
+
+## Releases
+
+Public builds are distributed through [TestFlight](https://testflight.apple.com/join/6vMXUXMy) and the repository’s [GitHub Releases](https://github.com/reyyanbereka2010-dotcom/DeenPlus/releases). See the [release template](.github/RELEASE_TEMPLATE.md) for the expected release notes format.
 
 ## License
 
-This project is licensed under the MIT License.
+Deen+ is available under the [MIT License](LICENSE).

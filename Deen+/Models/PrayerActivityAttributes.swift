@@ -5,11 +5,18 @@
 //  Created by Reyyan Bereka on 9/18/26.
 //
 
+/**
+ * [INPUT]: depends on ActivityAttributes from ActivityKit and Date from Foundation
+ * [OUTPUT]: exports nonisolated PrayerActivityAttributes and its nested ContentState
+ * [POS]: shared Live Activity model compiled into both Deen+ and DeenWidget targets
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+
 import ActivityKit
 import Foundation
 
-public struct PrayerActivityAttributes: ActivityAttributes {
-    public struct ContentState: Codable, Hashable {
+nonisolated public struct PrayerActivityAttributes: ActivityAttributes, Sendable {
+    nonisolated public struct ContentState: Codable, Hashable, Sendable {
         public var nextPrayerName: String
         public var nextPrayerDate: Date
         public var formattedTime: String

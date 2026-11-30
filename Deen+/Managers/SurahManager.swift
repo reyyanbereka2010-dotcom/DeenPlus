@@ -5,6 +5,13 @@
 //  Created by Reyyan Bereka on 7/16/26.
 //
 
+/**
+ * [INPUT]: depends on Foundation, Combine, and SurahResponse
+ * [OUTPUT]: exports SurahManager for fetching chapter metadata
+ * [POS]: chapter metadata loader under Deen+/Managers/
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+
 import Foundation
 import Combine
 
@@ -27,18 +34,26 @@ class SurahManager: ObservableObject {
             return
         }
 
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 15.0
+
         do {
 
-            let (data, _) = try await URLSession.shared.data(
-                from: url
+            let (data, response) = try await URLSession.shared.data(
+                for: request
             )
 
-            let response = try JSONDecoder().decode(
+            guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
+                isLoading = false
+                return
+            }
+
+            let responseObj = try JSONDecoder().decode(
                 SurahResponse.self,
                 from: data
             )
 
-            self.surahs = response.chapters
+            self.surahs = responseObj.chapters
 
         } catch {
             #if DEBUG

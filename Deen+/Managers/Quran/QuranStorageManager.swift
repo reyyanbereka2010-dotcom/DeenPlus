@@ -5,6 +5,13 @@
 //  Created by Reyyan Bereka on 7/16/26.
 //
 
+/**
+ * [INPUT]: depends on Foundation and QuranVerse
+ * [OUTPUT]: exports QuranStorageManager for bookmark persistence and offline Surah forwarding
+ * [POS]: thread-safe bookmark storage manager under Deen+/Managers/Quran/
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+
 import Foundation
 
 final class QuranStorageManager {
@@ -84,9 +91,7 @@ final class QuranStorageManager {
     }
 
     func isBookmarked(surahId: Int, ayahNumber: Int) -> Bool {
-        lock.lock()
-        let bookmarks = cachedBookmarks ?? loadBookmarks()
-        lock.unlock()
+        let bookmarks = loadBookmarks()
         return bookmarks.contains { $0.surah == surahId && $0.ayah == ayahNumber }
     }
 
