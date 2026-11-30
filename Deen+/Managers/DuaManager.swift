@@ -91,7 +91,7 @@ final class DuaManager: ObservableObject {
             try? FileManager.default.createDirectory(
                 at: dir,
                 withIntermediateDirectories: true,
-                attributes: [.protectionKey: FileProtectionType.completeUnlessOpen]
+                attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
             )
         }
         var resourceValues = URLResourceValues()
@@ -117,7 +117,7 @@ final class DuaManager: ObservableObject {
 
     private func saveDuasToCache(_ items: [DuaItem]) {
         if let data = try? JSONEncoder().encode(items) {
-            try? data.write(to: cacheFileURL, options: [.atomic, .completeFileProtection])
+            try? data.write(to: cacheFileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         }
     }
 

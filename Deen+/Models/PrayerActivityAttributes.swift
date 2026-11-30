@@ -15,6 +15,7 @@
 import ActivityKit
 import Foundation
 
+#if compiler(>=6.2)
 nonisolated public struct PrayerActivityAttributes: ActivityAttributes, Sendable {
     nonisolated public struct ContentState: Codable, Hashable, Sendable {
         public var nextPrayerName: String
@@ -36,3 +37,26 @@ nonisolated public struct PrayerActivityAttributes: ActivityAttributes, Sendable
         self.locationName = locationName
     }
 }
+#else
+public struct PrayerActivityAttributes: ActivityAttributes, Sendable {
+    public struct ContentState: Codable, Hashable, Sendable {
+        public var nextPrayerName: String
+        public var nextPrayerDate: Date
+        public var formattedTime: String
+        public var iconName: String
+
+        public init(nextPrayerName: String, nextPrayerDate: Date, formattedTime: String, iconName: String) {
+            self.nextPrayerName = nextPrayerName
+            self.nextPrayerDate = nextPrayerDate
+            self.formattedTime = formattedTime
+            self.iconName = iconName
+        }
+    }
+
+    public var locationName: String
+
+    public init(locationName: String) {
+        self.locationName = locationName
+    }
+}
+#endif

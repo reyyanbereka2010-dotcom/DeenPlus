@@ -40,9 +40,13 @@ final class VoiceDownloadManager: ObservableObject {
             try? fileManager.createDirectory(
                 at: folder,
                 withIntermediateDirectories: true,
-                attributes: [.protectionKey: FileProtectionType.completeUnlessOpen]
+                attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
             )
         }
+        try? fileManager.setAttributes(
+            [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
+            ofItemAtPath: folder.path
+        )
         var resourceValues = URLResourceValues()
         resourceValues.isExcludedFromBackup = true
         var mutableFolder = folder
@@ -214,7 +218,7 @@ final class VoiceDownloadManager: ObservableObject {
             }
             try FileManager.default.moveItem(at: tempURL, to: destURL)
             try? FileManager.default.setAttributes(
-                [.protectionKey: FileProtectionType.completeUnlessOpen],
+                [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
                 ofItemAtPath: destURL.path
             )
             return true
