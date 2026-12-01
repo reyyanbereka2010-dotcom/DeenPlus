@@ -50,9 +50,12 @@ jobs:
                       print(d["udid"])
                       sys.exit(0)
           ')
+          xcrun simctl boot "$SIM_ID" || true
+          xcrun simctl bootstatus "$SIM_ID" -b
           xcodebuild \
             -project "Deen+.xcodeproj" \
             -scheme "Deen+" \
             -destination "id=$SIM_ID" \
+            -parallel-testing-enabled NO \
             CODE_SIGNING_ALLOWED=NO \
             test
