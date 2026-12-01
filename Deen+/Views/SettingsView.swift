@@ -156,7 +156,7 @@ struct SettingsView: View {
                                 .font(DeenType.body(.regular))
                                 .foregroundStyle(DeenColor.ink)
                             Spacer()
-                            Text("1.2.0 (21)")
+                            Text(appVersionLabel)
                                 .font(DeenType.body(.bold))
                                 .foregroundStyle(DeenColor.ink)
                         }
@@ -200,6 +200,13 @@ struct SettingsView: View {
         .padding(16)
         .background(DeenColor.surface)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+
+    private var appVersionLabel: String {
+        let info = Bundle.main.infoDictionary
+        let shortVersion = info?["CFBundleShortVersionString"] as? String ?? "1.2.0"
+        let buildVersion = info?["CFBundleVersion"] as? String ?? "22"
+        return "\(shortVersion) (\(buildVersion))"
     }
 
     private func triggerSelectionHaptic() {
