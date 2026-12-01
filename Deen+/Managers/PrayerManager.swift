@@ -133,8 +133,10 @@ class PrayerManager: ObservableObject {
         let initialTimes = pt.calculate(for: [activeLat, activeLon], date: Date())
         self.prayerTimes = initialTimes
 
-        NotificationManager.shared.schedulePrayerNotifications(prayerTimes: initialTimes)
-        updatePrayerLiveActivity()
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
+            NotificationManager.shared.schedulePrayerNotifications(prayerTimes: initialTimes)
+            updatePrayerLiveActivity()
+        }
 
         #if canImport(UIKit)
         NotificationCenter.default.addObserver(
@@ -252,8 +254,10 @@ class PrayerManager: ObservableObject {
             self.prayerTimes = calculated
             self.isLoading = false
             self.saveCachedPrayerTimes(calculated, date: self.dateString(for: date), lat: lat, lon: lon)
-            NotificationManager.shared.schedulePrayerNotifications(prayerTimes: calculated)
-            self.updatePrayerLiveActivity()
+            if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil {
+                NotificationManager.shared.schedulePrayerNotifications(prayerTimes: calculated)
+                self.updatePrayerLiveActivity()
+            }
         }
 
         if Thread.isMainThread {
@@ -281,6 +285,9 @@ class PrayerManager: ObservableObject {
     // MARK: - Live Activity & Widget Helper
 
     public func updatePrayerLiveActivity() {
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else {
+            return
+        }
         let now = Date()
         let rawPrayers: [(name: String, time: String, icon: String)] = [
             ("Fajr", prayerTimes.fajr, "sunrise.fill"),

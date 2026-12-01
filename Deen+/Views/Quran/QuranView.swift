@@ -1,14 +1,16 @@
-//
-//  QuranView.swift
-//  Deen+
-//
+/**
+ * [INPUT]: depends on SwiftUI, RecitationPlayer, RecentlyReadManager, SurahMetadata, JuzMetadata, SurahNames, DeenColor, DeenType
+ * [OUTPUT]: exports QuranView, QuranBrowseMode, and QuranRevelationFilter
+ * [POS]: Quran browser tab under Deen+/Views/Quran/
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 
 import SwiftUI
 
 enum QuranBrowseMode: String, CaseIterable, Identifiable {
     case surah = "Surahs"
     case juz = "Juz (30)"
-    
+
     var id: String { rawValue }
 }
 
@@ -16,7 +18,7 @@ enum QuranRevelationFilter: String, CaseIterable, Identifiable {
     case all = "All"
     case meccan = "Meccan"
     case medinan = "Medinan"
-    
+
     var id: String { rawValue }
 }
 
@@ -32,22 +34,20 @@ struct QuranView: View {
         (1...114).filter { number in
             let metadata = SurahMetadata.get(number)
             let arabic = SurahNames.name(for: number)
-            
-            // Filter by revelation place
+
             if selectedFilter == .meccan && metadata.revelationPlace.lowercased() != "makkah" && metadata.revelationPlace.lowercased() != "meccan" {
                 return false
             }
             if selectedFilter == .medinan && metadata.revelationPlace.lowercased() != "madinah" && metadata.revelationPlace.lowercased() != "medinan" {
                 return false
             }
-            
-            // Search text filter
+
             let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             if q.isEmpty { return true }
-            
+
             return metadata.englishName.lowercased().contains(q) ||
-                   arabic.contains(q) ||
-                   "\(number)".contains(q)
+                arabic.contains(q) ||
+                "\(number)".contains(q)
         }
     }
 
@@ -64,9 +64,9 @@ struct QuranView: View {
     var body: some View {
         NavigationStack {
             ZStack(alignment: .bottom) {
-                List {
-                    if let recent, searchText.isEmpty {
-                        Section {
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        if let recent, searchText.isEmpty {
                             NavigationLink {
                                 SurahReaderView(
                                     surah: recent.surah,
@@ -74,183 +74,166 @@ struct QuranView: View {
                                     resumeVerse: recent.verse
                                 )
                             } label: {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    HStack {
-                                        Image(systemName: "book.fill")
-                                            .foregroundStyle(.green)
-
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 4) {
                                         Text("Continue Reading")
-                                            .font(.caption)
-                                            .fontWeight(.semibold)
-                                            .foregroundStyle(.green)
+                                            .font(DeenType.label(.bold))
+                                            .foregroundStyle(DeenColor.terracotta)
+                                        Text("\(recent.surahName), Ayah \(recent.verse)")
+                                            .font(DeenType.heading(.bold))
+                                            .foregroundStyle(DeenColor.ink)
                                     }
-
-                                    Text(recent.surahName)
-                                        .font(.headline)
-
-                                    Text("Ayah \(recent.verse)")
-                                        .font(.subheadline)
-                                        .foregroundStyle(.secondary)
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .font(DeenType.body(.bold))
+                                        .foregroundStyle(DeenColor.terracotta)
                                 }
-                                .padding(.vertical, 2)
+                                .padding(16)
+                                .background(DeenColor.surface)
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             }
+                            .buttonStyle(.plain)
                         }
-                    }
 
-                    // Browse Mode Switcher (Surahs vs Juz)
-                    Section {
                         Picker("Browse Mode", selection: $browseMode) {
                             ForEach(QuranBrowseMode.allCases) { mode in
                                 Text(mode.rawValue).tag(mode)
                             }
                         }
                         .pickerStyle(.segmented)
-                        .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 4, trailing: 12))
-                        .listRowBackground(Color.clear)
-                    }
 
-                    if browseMode == .surah {
-                        // Revelation Filter for Surahs
-                        Section {
+                        if browseMode == .surah {
                             Picker("Revelation Filter", selection: $selectedFilter) {
                                 ForEach(QuranRevelationFilter.allCases) { filter in
                                     Text(filter.rawValue).tag(filter)
                                 }
                             }
                             .pickerStyle(.segmented)
-                            .listRowInsets(EdgeInsets(top: 2, leading: 12, bottom: 6, trailing: 12))
-                            .listRowBackground(Color.clear)
-                        }
 
-                        if filteredSurahs.isEmpty {
-                            Section {
-                                VStack(spacing: 12) {
-                                    Image(systemName: "magnifyingglass")
-                                        .font(.system(size: 36))
-                                        .foregroundStyle(.secondary)
-                                    Text("No Surahs Found")
-                                        .font(.headline)
-                                    Text("No surah matches '\(searchText)'")
-                                        .font(.subheadline)
-                                        .foregroundStyle(.secondary)
-                                }
-                                .frame(maxWidth: .infinity, alignment: .center)
-                                .padding(.vertical, 30)
-                            }
-                        } else {
-                            Section("Surahs (\(filteredSurahs.count))") {
-                                ForEach(filteredSurahs, id: \.self) { number in
-                                    let arabic = SurahNames.name(for: number)
-                                    let metadata = SurahMetadata.get(number)
+                            if filteredSurahs.isEmpty {
+                                Text("No Surahs Found")
+                                    .font(DeenType.body(.bold))
+                                    .foregroundStyle(DeenColor.ink)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(24)
+                                    .background(DeenColor.surface)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            } else {
+                                LazyVStack(spacing: 8) {
+                                    ForEach(filteredSurahs, id: \.self) { number in
+                                        let arabic = SurahNames.name(for: number)
+                                        let metadata = SurahMetadata.get(number)
 
-                                    NavigationLink {
-                                        SurahReaderView(
-                                            surah: number,
-                                            arabicName: arabic
-                                        )
-                                    } label: {
-                                        HStack(spacing: 12) {
-                                            Text("\(number)")
-                                                .font(.headline)
-                                                .frame(width: 32, alignment: .leading)
-                                                .foregroundStyle(.secondary)
+                                        NavigationLink {
+                                            SurahReaderView(surah: number, arabicName: arabic)
+                                        } label: {
+                                            HStack(spacing: 12) {
+                                                Text("\(number)")
+                                                    .font(DeenType.body(.bold))
+                                                    .foregroundStyle(DeenColor.terracotta)
+                                                    .frame(width: 34, alignment: .leading)
 
-                                            VStack(alignment: .leading, spacing: 3) {
-                                                Text(metadata.englishName)
-                                                    .font(.headline)
+                                                VStack(alignment: .leading, spacing: 4) {
+                                                    Text(metadata.englishName)
+                                                        .font(DeenType.body(.bold))
+                                                        .foregroundStyle(DeenColor.ink)
 
-                                                Text("\(metadata.revelationPlace) • \(metadata.totalAyahs) Ayahs")
-                                                    .font(.subheadline)
-                                                    .foregroundStyle(.secondary)
+                                                    Text("\(metadata.revelationPlace), \(metadata.totalAyahs) Ayahs")
+                                                        .font(DeenType.label(.regular))
+                                                        .foregroundStyle(DeenColor.ink)
+                                                }
+
+                                                Spacer()
+
+                                                Text(arabic)
+                                                    .font(DeenType.arabic(22))
+                                                    .foregroundStyle(DeenColor.terracotta)
                                             }
-
-                                            Spacer()
-
-                                            Text(arabic)
-                                                .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: 22))
-                                                .foregroundStyle(.green)
+                                            .padding(16)
+                                            .background(DeenColor.surface)
+                                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                                         }
-                                        .padding(.vertical, 4)
+                                        .buttonStyle(.plain)
                                     }
                                 }
                             }
-                        }
-                    } else {
-                        // Juz Mode (30 Paras)
-                        if filteredJuz.isEmpty {
-                            Section {
-                                VStack(spacing: 12) {
-                                    Image(systemName: "magnifyingglass")
-                                        .font(.system(size: 36))
-                                        .foregroundStyle(.secondary)
-                                    Text("No Juz Found")
-                                        .font(.headline)
-                                    Text("No juz matches '\(searchText)'")
-                                        .font(.subheadline)
-                                        .foregroundStyle(.secondary)
-                                }
-                                .frame(maxWidth: .infinity, alignment: .center)
-                                .padding(.vertical, 30)
-                            }
                         } else {
-                            Section("All 30 Juz (\(filteredJuz.count))") {
-                                ForEach(filteredJuz) { juz in
-                                    NavigationLink {
-                                        SurahReaderView(
-                                            surah: juz.startSurah,
-                                            arabicName: SurahNames.name(for: juz.startSurah),
-                                            resumeVerse: juz.startAyah
-                                        )
-                                    } label: {
-                                        HStack(spacing: 12) {
-                                            Text("\(juz.id)")
-                                                .font(.headline)
-                                                .frame(width: 32, alignment: .leading)
-                                                .foregroundStyle(.secondary)
+                            if filteredJuz.isEmpty {
+                                Text("No Juz Found")
+                                    .font(DeenType.body(.bold))
+                                    .foregroundStyle(DeenColor.ink)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(24)
+                                    .background(DeenColor.surface)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            } else {
+                                LazyVStack(spacing: 8) {
+                                    ForEach(filteredJuz) { juz in
+                                        NavigationLink {
+                                            SurahReaderView(
+                                                surah: juz.startSurah,
+                                                arabicName: SurahNames.name(for: juz.startSurah),
+                                                resumeVerse: juz.startAyah
+                                            )
+                                        } label: {
+                                            HStack(spacing: 12) {
+                                                Text("\(juz.id)")
+                                                    .font(DeenType.body(.bold))
+                                                    .foregroundStyle(DeenColor.terracotta)
+                                                    .frame(width: 34, alignment: .leading)
 
-                                            VStack(alignment: .leading, spacing: 3) {
-                                                Text("Juz \(juz.id)")
-                                                    .font(.headline)
+                                                VStack(alignment: .leading, spacing: 4) {
+                                                    Text("Juz \(juz.id)")
+                                                        .font(DeenType.body(.bold))
+                                                        .foregroundStyle(DeenColor.ink)
 
-                                                Text(juz.englishTitle)
-                                                    .font(.subheadline)
-                                                    .foregroundStyle(.secondary)
+                                                    Text(juz.englishTitle)
+                                                        .font(DeenType.label(.regular))
+                                                        .foregroundStyle(DeenColor.ink)
+                                                }
+
+                                                Spacer()
+
+                                                Text(juz.arabicName)
+                                                    .font(DeenType.arabic(20))
+                                                    .foregroundStyle(DeenColor.terracotta)
                                             }
-
-                                            Spacer()
-
-                                            Text(juz.arabicName)
-                                                .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: 20))
-                                                .foregroundStyle(.green)
+                                            .padding(16)
+                                            .background(DeenColor.surface)
+                                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                                         }
-                                        .padding(.vertical, 4)
+                                        .buttonStyle(.plain)
                                     }
                                 }
                             }
                         }
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                    .padding(.bottom, recitationPlayer.currentSurahId != nil && recitationPlayer.currentAyahNumber != nil ? 90 : 24)
                 }
-                .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: browseMode == .surah ? "Search surah name or number..." : "Search juz number or title...")
-                .safeAreaPadding(.bottom, recitationPlayer.currentSurahId != nil && recitationPlayer.currentAyahNumber != nil ? 75 : 50)
+                .background(DeenColor.canvas.ignoresSafeArea())
+                .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: browseMode == .surah ? "Search surah name or number" : "Search juz number or title")
 
-                // Now Playing Bar
                 QuranNowPlayingBar()
-                    .padding(.bottom, 6)
+                    .padding(.bottom, 8)
             }
             .navigationTitle("Quran")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    HStack {
+                    HStack(spacing: 12) {
                         NavigationLink {
                             DownloadsView()
                         } label: {
                             Image(systemName: "arrow.down.circle")
+                                .foregroundStyle(DeenColor.terracotta)
                         }
 
                         NavigationLink {
                             BookmarksView()
                         } label: {
                             Image(systemName: "bookmark")
+                                .foregroundStyle(DeenColor.terracotta)
                         }
                     }
                 }

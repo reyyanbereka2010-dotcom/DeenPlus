@@ -68,42 +68,42 @@ class HijriCalendarManager {
             hijriMonth: 1,
             hijriDay: 1,
             title: "Islamic New Year",
-            description: "1st of Muharram — beginning of the new Hijri calendar year.",
+            description: "1st of Muharram, beginning of the new Hijri calendar year.",
             icon: "sparkles"
         ),
         IslamicEvent(
             hijriMonth: 1,
             hijriDay: 10,
             title: "Day of Ashura",
-            description: "10th of Muharram — Sunnah day of fasting commemorating Prophet Musa (AS).",
+            description: "10th of Muharram, Sunnah day of fasting commemorating Prophet Musa (AS).",
             icon: "moon.fill"
         ),
         IslamicEvent(
             hijriMonth: 3,
             hijriDay: 12,
             title: "Mawlid al-Nabi",
-            description: "12th of Rabi' al-Awwal — birth of the Prophet Muhammad (SAW).",
+            description: "12th of Rabi' al-Awwal, birth of the Prophet Muhammad (SAW).",
             icon: "star.fill"
         ),
         IslamicEvent(
             hijriMonth: 7,
             hijriDay: 27,
             title: "Al-Isra' wal-Mi'raj",
-            description: "27th of Rajab — The miraculous Night Journey & Ascension.",
+            description: "27th of Rajab, the miraculous Night Journey and Ascension.",
             icon: "arrow.up.heart.fill"
         ),
         IslamicEvent(
             hijriMonth: 8,
             hijriDay: 15,
             title: "Nisfu Sha'ban",
-            description: "15th of Sha'ban — Night of forgiveness and preparation for Ramadan.",
+            description: "15th of Sha'ban, night of forgiveness and preparation for Ramadan.",
             icon: "moon.stars.fill"
         ),
         IslamicEvent(
             hijriMonth: 9,
             hijriDay: 1,
             title: "First Day of Ramadan",
-            description: "1st of Ramadan — The blessed month of fasting begins.",
+            description: "1st of Ramadan, the blessed month of fasting begins.",
             icon: "moon.fill"
         ),
         IslamicEvent(
@@ -117,7 +117,7 @@ class HijriCalendarManager {
             hijriMonth: 10,
             hijriDay: 1,
             title: "Eid al-Fitr",
-            description: "1st of Shawwal — Festival marking the completion of Ramadan.",
+            description: "1st of Shawwal, festival marking the completion of Ramadan.",
             icon: "gift.fill"
         ),
         IslamicEvent(
@@ -131,7 +131,7 @@ class HijriCalendarManager {
             hijriMonth: 12,
             hijriDay: 9,
             title: "Day of Arafah",
-            description: "The pinnacle of Hajj — Fasting this day expiates sins of two years.",
+            description: "The pinnacle of Hajj; fasting this day expiates sins of two years.",
             icon: "heart.fill"
         ),
         IslamicEvent(

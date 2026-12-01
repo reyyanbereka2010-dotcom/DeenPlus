@@ -101,7 +101,7 @@ class NotificationManager {
     private func scheduleTestRequest(delay: TimeInterval, completion: @escaping (Bool, String?) -> Void) {
         let content = UNMutableNotificationContent()
         content.title = "Test Prayer Alert"
-        content.body = "Allahu Akbar — Notifications and audio are working properly."
+        content.body = "Allahu Akbar: notifications and audio are working properly."
 
         let defaults = UserDefaults.standard
         let soundRaw = defaults.string(forKey: notificationSoundKey) ?? NotificationSoundOption.adhanTakbeer.rawValue

@@ -13,6 +13,7 @@
 		3E749362E9664340ECA30281 /* Deen+/PrayerTimes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E8E26D82AD2AF45A8903DB1 /* Deen+/PrayerTimes.swift */; };
 		3EA1977FA8C88546F9A3DD22 /* Deen+/Views/PrayerLiveActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E37D8D4A5DDDE4BAC87A1BF /* Deen+/Views/PrayerLiveActivityWidget.swift */; };
 		3EA8D185DD639A4A6F926D3E /* Deen+/Models/PrayerActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E6874676085814507BC3A06 /* Deen+/Models/PrayerActivityAttributes.swift */; };
+		3ED200010000000000000001 /* Deen+/Models/DeenTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ED200020000000000000002 /* Deen+/Models/DeenTheme.swift */; };
 		3ECF48B6A4E0BC4D71A6AA7D /* Deen+/Managers/PrayTimes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E9FFDE2AC801E4ADF99DB87 /* Deen+/Managers/PrayTimes.swift */; };
 		3EDBA02C30113A630042325D /* adhan.caf in Resources */ = {isa = PBXBuildFile; fileRef = 3EDBA02B30113A630042325D /* adhan.caf */; };
 		3EDBA03C30113A630042325D /* adhan_takbeer.caf in Resources */ = {isa = PBXBuildFile; fileRef = 3EDBA03B30113A630042325D /* adhan_takbeer.caf */; };
@@ -57,6 +58,7 @@
 		3E134D73300D793500EAFBD4 /* Deen--Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Deen--Info.plist"; sourceTree = "<group>"; };
 		3E37D8D4A5DDDE4BAC87A1BF /* Deen+/Views/PrayerLiveActivityWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Deen+/Views/PrayerLiveActivityWidget.swift"; sourceTree = "<group>"; };
 		3E6874676085814507BC3A06 /* Deen+/Models/PrayerActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Deen+/Models/PrayerActivityAttributes.swift"; sourceTree = "<group>"; };
+		3ED200020000000000000002 /* Deen+/Models/DeenTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Deen+/Models/DeenTheme.swift"; sourceTree = "<group>"; };
 		3E75040B3009DC0100875DDF /* Deen.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Deen.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3E8E26D82AD2AF45A8903DB1 /* Deen+/PrayerTimes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Deen+/PrayerTimes.swift"; sourceTree = "<group>"; };
 		3E8F1FE1E0269241AE8B091B /* DeenWidget/DeenWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeenWidget/DeenWidgetBundle.swift; sourceTree = "<group>"; };
@@ -143,6 +145,7 @@
 				3EACE24F6C731A48AE8E7072 /* DeenWidget/AyahWidget.swift */,
 				3E37D8D4A5DDDE4BAC87A1BF /* Deen+/Views/PrayerLiveActivityWidget.swift */,
 				3E6874676085814507BC3A06 /* Deen+/Models/PrayerActivityAttributes.swift */,
+				3ED200020000000000000002 /* Deen+/Models/DeenTheme.swift */,
 				3E9FFDE2AC801E4ADF99DB87 /* Deen+/Managers/PrayTimes.swift */,
 				3E8E26D82AD2AF45A8903DB1 /* Deen+/PrayerTimes.swift */,
 			);
@@ -298,6 +301,7 @@
 				3E711C8FFB099645218FE479 /* DeenWidget/AyahWidget.swift in Sources */,
 				3EA1977FA8C88546F9A3DD22 /* Deen+/Views/PrayerLiveActivityWidget.swift in Sources */,
 				3EA8D185DD639A4A6F926D3E /* Deen+/Models/PrayerActivityAttributes.swift in Sources */,
+				3ED200010000000000000001 /* Deen+/Models/DeenTheme.swift in Sources */,
 				3ECF48B6A4E0BC4D71A6AA7D /* Deen+/Managers/PrayTimes.swift in Sources */,
 				3E749362E9664340ECA30281 /* Deen+/PrayerTimes.swift in Sources */,
 			);
@@ -331,7 +335,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 21;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 1.2.0;
@@ -352,7 +356,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 21;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 1.2.0;
@@ -372,7 +376,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 21;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "DeenWidget/DeenWidget-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Deen+ Widgets";
@@ -524,7 +528,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 21;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Deen--Info.plist";
@@ -562,7 +566,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 21;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Deen--Info.plist";
@@ -596,7 +600,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 21;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "DeenWidget/DeenWidget-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Deen+ Widgets";
