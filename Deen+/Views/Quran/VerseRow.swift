@@ -11,7 +11,6 @@ import UIKit
 struct VerseRow: View {
     let verse: QuranVerse
     let arabicSize: CGFloat
-    var translationSize: CGFloat = 16
     let showTranslation: Bool
     let highlighted: Bool
 

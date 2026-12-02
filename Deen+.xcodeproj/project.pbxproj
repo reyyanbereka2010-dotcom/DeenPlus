@@ -18,6 +18,7 @@
 		3EDBA02C30113A630042325D /* adhan.caf in Resources */ = {isa = PBXBuildFile; fileRef = 3EDBA02B30113A630042325D /* adhan.caf */; };
 		3EDBA03C30113A630042325D /* adhan_takbeer.caf in Resources */ = {isa = PBXBuildFile; fileRef = 3EDBA03B30113A630042325D /* adhan_takbeer.caf */; };
 		3EDBA04B3011632B0042325D /* KFGQPC Uthmanic Script HAFS Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = 3EDBA04A3011632B0042325D /* KFGQPC Uthmanic Script HAFS Regular.otf */; };
+		3ED200030000000000000003 /* KFGQPC Uthmanic Script HAFS Regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = 3EDBA04A3011632B0042325D /* KFGQPC Uthmanic Script HAFS Regular.otf */; };
 		3EE1F1EE96A355496B94F5A4 /* DeenWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 3E0B527AA2B68F42BF8E7E8C /* DeenWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		3E1000050000000000000005 /* Deen+Tests/DeenPlusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E1000040000000000000004 /* Deen+Tests/DeenPlusTests.swift */; };
 /* End PBXBuildFile section */
@@ -278,6 +279,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3ED200030000000000000003 /* KFGQPC Uthmanic Script HAFS Regular.otf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

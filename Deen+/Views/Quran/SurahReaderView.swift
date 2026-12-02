@@ -1,11 +1,14 @@
 /**
- * [INPUT]: depends on SwiftUI, QuranManager, RecitationPlayer, TranslationNarrator, QuranStorageManager, RecentlyReadManager, SurahMetadata, SurahNames, SurahHeader, VerseRow, QuranToolbar, QuranNowPlayingBar, AyahPositionPreferenceKey, DeenColor, DeenType
+ * [INPUT]: depends on SwiftUI, UIKit, QuranManager, RecitationPlayer, TranslationNarrator, QuranStorageManager, RecentlyReadManager, SurahMetadata, SurahNames, SurahHeader, VerseRow, QuranToolbar, QuranNowPlayingBar, AyahPositionPreferenceKey, DeenColor, DeenType
  * [OUTPUT]: exports SurahReaderView
  * [POS]: main Quran reading workspace for one Surah under Deen+/Views/Quran/
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 struct SurahReaderView: View {
     let surah: Int
@@ -20,8 +23,8 @@ struct SurahReaderView: View {
     @ObservedObject private var translationNarrator = TranslationNarrator.shared
 
     @AppStorage("quranArabicSize") private var arabicSize: Double = 30
-    @AppStorage("quranTranslationSize") private var translationSize: Double = 16
     @AppStorage("quranShowTranslation") private var showTranslation: Bool = true
+    @AppStorage("quranKeepScreenAwake") private var keepScreenAwake: Bool = true
 
     @State private var showTypographyToolbar = false
     @State private var showJumpSheet = false
@@ -144,6 +147,21 @@ struct SurahReaderView: View {
             await manager.fetchVerses(for: surah, surahName: resolvedName)
             isDownloaded = QuranStorageManager.shared.isSurahDownloaded(surah)
         }
+        .onAppear {
+            #if canImport(UIKit)
+            UIApplication.shared.isIdleTimerDisabled = keepScreenAwake
+            #endif
+        }
+        .onChange(of: keepScreenAwake) { _, newValue in
+            #if canImport(UIKit)
+            UIApplication.shared.isIdleTimerDisabled = newValue
+            #endif
+        }
+        .onDisappear {
+            #if canImport(UIKit)
+            UIApplication.shared.isIdleTimerDisabled = false
+            #endif
+        }
         .sheet(isPresented: $showJumpSheet) {
             jumpToAyahSheet
         }
@@ -216,7 +234,6 @@ struct SurahReaderView: View {
                             VerseRow(
                                 verse: verse,
                                 arabicSize: CGFloat(arabicSize),
-                                translationSize: CGFloat(translationSize),
                                 showTranslation: showTranslation,
                                 highlighted: isHighlighted
                             )

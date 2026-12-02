@@ -1,7 +1,7 @@
 /**
- * [INPUT]: depends on SwiftUI, ReaderTheme, DeenColor, DeenType
+ * [INPUT]: depends on SwiftUI, DeenColor, DeenType
  * [OUTPUT]: exports AppearanceSettingsView
- * [POS]: appearance and reader typography preferences under Deen+/Views/
+ * [POS]: appearance and reader preferences under Deen+/Views/
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
  */
 
@@ -10,9 +10,7 @@ import SwiftUI
 struct AppearanceSettingsView: View {
     @AppStorage("appTheme") private var appTheme: String = "System"
     @AppStorage("menuBarHaptics") private var menuBarHaptics: Bool = true
-    @AppStorage("quranReadingTheme") private var quranReadingTheme: String = "standard"
-    @AppStorage("quranArabicFontSize") private var quranArabicFontSize: Double = 26
-    @AppStorage("quranTranslationFontSize") private var quranTranslationFontSize: Double = 16
+    @AppStorage("quranArabicSize") private var arabicSize: Double = 30
     @AppStorage("quranShowTranslation") private var showTranslation: Bool = true
     @AppStorage("quranKeepScreenAwake") private var keepScreenAwake: Bool = true
 
@@ -52,7 +50,7 @@ struct AppearanceSettingsView: View {
 
                 VStack(spacing: 12) {
                     Text("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
-                        .font(DeenType.arabic(CGFloat(quranArabicFontSize)))
+                        .font(DeenType.arabic(CGFloat(arabicSize)))
                         .foregroundStyle(DeenColor.ink)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
@@ -74,23 +72,11 @@ struct AppearanceSettingsView: View {
                             .font(DeenType.body(.regular))
                             .foregroundStyle(DeenColor.ink)
                         Spacer()
-                        Text("\(Int(quranArabicFontSize)) pt")
+                        Text("\(Int(arabicSize)) pt")
                             .font(DeenType.body(.bold))
                             .foregroundStyle(DeenColor.terracotta)
                     }
-                    Slider(value: $quranArabicFontSize, in: 18...38, step: 2)
-                        .tint(DeenColor.terracotta)
-
-                    HStack {
-                        Text("Translation Size")
-                            .font(DeenType.body(.regular))
-                            .foregroundStyle(DeenColor.ink)
-                        Spacer()
-                        Text("\(Int(quranTranslationFontSize)) pt")
-                            .font(DeenType.body(.bold))
-                            .foregroundStyle(DeenColor.terracotta)
-                    }
-                    Slider(value: $quranTranslationFontSize, in: 13...24, step: 1)
+                    Slider(value: $arabicSize, in: 28...60, step: 2)
                         .tint(DeenColor.terracotta)
                 }
                 .padding(16)

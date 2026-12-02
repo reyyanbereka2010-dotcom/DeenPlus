@@ -11,7 +11,7 @@ import XCTest
 @MainActor
 final class DeenPlusTests: XCTestCase {
 
-    func testPrayTimesCalculatesValidOrderedTimesForMakkah() {
+    func testPrayTimesCalculatesValidOrderedTimesForMakkah() async {
         let calculator = PrayTimes(method: "Makkah", juristic: .Standard, highLats: .NightMiddle)
         let components = DateComponents(
             calendar: Calendar(identifier: .gregorian),
@@ -48,7 +48,7 @@ final class DeenPlusTests: XCTestCase {
         XCTAssertLessThan(maghrib, isha)
     }
 
-    func testHanafiAsrIsLaterThanStandardAsr() {
+    func testHanafiAsrIsLaterThanStandardAsr() async {
         let date = DateComponents(
             calendar: Calendar(identifier: .gregorian),
             timeZone: TimeZone(secondsFromGMT: 0),

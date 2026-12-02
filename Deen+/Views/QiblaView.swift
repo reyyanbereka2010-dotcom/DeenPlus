@@ -20,6 +20,8 @@ struct QiblaView: View {
     @AppStorage("qiblaDistanceUnit") private var distanceUnit: String = QiblaAutoSettings.autoDistanceUnit().rawValue
     @AppStorage("qiblaShowLevelBubble") private var showLevelBubble: Bool = false
     @AppStorage("qiblaAlignmentTolerance") private var alignmentTolerance: Double = 4.0
+    @AppStorage("qiblaHapticEnabled") private var hapticEnabled: Bool = true
+    @AppStorage("qiblaHapticIntensity") private var hapticIntensity: String = QiblaHapticIntensity.crisp.rawValue
 
     @State private var qiblaViewActive = false
     @State private var hasVibrated = false
@@ -46,8 +48,17 @@ struct QiblaView: View {
     }
 
     private func playAlignmentHaptic() {
+        guard hapticEnabled else { return }
         #if canImport(UIKit)
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        let intensity = QiblaHapticIntensity(rawValue: hapticIntensity) ?? .crisp
+        switch intensity {
+        case .subtle:
+            UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        case .crisp:
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        case .strong:
+            UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+        }
         #endif
     }
 
