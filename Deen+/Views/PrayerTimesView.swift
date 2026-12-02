@@ -1,3 +1,10 @@
+/**
+ * [INPUT]: depends on SwiftUI, Combine, PrayerManager, HijriCalendarManager, DeenColor, DeenType
+ * [OUTPUT]: exports PrayerTimesView, PrayerRow, and NightTimingRow
+ * [POS]: daily prayer schedule tab under Deen+/Views/
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+
 import SwiftUI
 import Combine
 #if canImport(UIKit)
@@ -7,8 +14,6 @@ import UIKit
 struct PrayerTimesView: View {
 
     @EnvironmentObject var prayerManager: PrayerManager
-    @State private var showingMonthlyCalendar = false
-    @State private var showingIslamicEvents = false
     @State private var currentTime = Date()
 
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -57,7 +62,6 @@ struct PrayerTimesView: View {
 
         let salahOnly = rawPrayers.filter { $0.isSalah }
 
-        // 1. Check if any salah is currently active (within 20 mins after start time)
         var currentSalahName: String? = nil
         for p in salahOnly {
             if let prayerDate = parsePrayerDate(from: p.time, baseDate: currentTime) {
@@ -69,7 +73,6 @@ struct PrayerTimesView: View {
             }
         }
 
-        // 2. Find the next upcoming salah today
         var nextSalahName: String? = nil
         var nextSalahDiff: Int? = nil
         for p in salahOnly {
@@ -80,7 +83,6 @@ struct PrayerTimesView: View {
             }
         }
 
-        // 3. If all salah have passed today, Fajr tomorrow is next
         if nextSalahName == nil, let fajr = salahOnly.first {
             if let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: currentTime),
                let tomorrowFajr = parsePrayerDate(from: fajr.time, baseDate: tomorrow) {
@@ -121,7 +123,9 @@ struct PrayerTimesView: View {
 
     private func parsePrayerDate(from timeString: String, baseDate: Date) -> Date? {
         let cleanTime = timeString.components(separatedBy: " ").first ?? timeString
-        guard let parsedDate = Self.prayerFormatter24.date(from: cleanTime) ?? Self.prayerFormatterSingleHour.date(from: cleanTime) else { return nil }
+        guard let parsedDate = Self.prayerFormatter24.date(from: cleanTime) ?? Self.prayerFormatterSingleHour.date(from: cleanTime) else {
+            return nil
+        }
 
         let cal = Calendar.current
         var components = cal.dateComponents([.hour, .minute], from: parsedDate)
@@ -133,128 +137,124 @@ struct PrayerTimesView: View {
     }
 
     var body: some View {
+        let hijri = hijriManager.getHijriDate()
+
         NavigationStack {
-            List {
-                // Hijri Date Banner Card
-                Section {
-                    let hijri = hijriManager.getHijriDate()
-                    VStack(spacing: 8) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(hijri.formattedEn)
-                                    .font(.headline)
-                                    .fontWeight(.bold)
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(hijri.formattedEn)
+                            .font(DeenType.heading(.bold))
+                            .foregroundStyle(DeenColor.ink)
 
-                                Text(hijri.formattedAr)
-                                    .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: 18))
-                                    .foregroundStyle(.green)
-                            }
-
-                            Spacer()
-
-                            Image(systemName: "moon.stars.circle.fill")
-                                .font(.system(size: 38))
-                                .foregroundStyle(.green)
-                        }
+                        Text(hijri.formattedAr)
+                            .font(DeenType.arabic(20))
+                            .foregroundStyle(DeenColor.terracotta)
 
                         if let event = hijri.event {
-                            HStack(spacing: 6) {
-                                Image(systemName: "sparkles")
-                                    .foregroundStyle(.orange)
-                                Text("Today: \(event.title)")
-                                    .font(.caption)
-                                    .fontWeight(.semibold)
-                                    .foregroundStyle(.orange)
+                            Text("Today: \(event.title)")
+                                .font(DeenType.label(.bold))
+                                .foregroundStyle(DeenColor.terracotta)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16)
+                    .background(DeenColor.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+                    VStack(spacing: 8) {
+                        NavigationLink {
+                            MonthlyCalendarView()
+                        } label: {
+                            HStack {
+                                Label("Monthly Prayer Schedule", systemImage: "calendar")
+                                    .font(DeenType.body(.bold))
+                                    .foregroundStyle(DeenColor.ink)
                                 Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(DeenType.label(.bold))
+                                    .foregroundStyle(DeenColor.terracotta)
                             }
-                            .padding(.top, 4)
+                            .padding(16)
+                            .background(DeenColor.surface)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+
+                        NavigationLink {
+                            IslamicEventsView()
+                        } label: {
+                            HStack {
+                                Label("Islamic Calendar", systemImage: "star.fill")
+                                    .font(DeenType.body(.bold))
+                                    .foregroundStyle(DeenColor.ink)
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(DeenType.label(.bold))
+                                    .foregroundStyle(DeenColor.terracotta)
+                            }
+                            .padding(16)
+                            .background(DeenColor.surface)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Today's Timings")
+                            .font(DeenType.heading(.bold))
+                            .foregroundStyle(DeenColor.ink)
+
+                        if prayerManager.isLoading {
+                            ProgressView("Calculating prayer times...")
+                                .frame(maxWidth: .infinity)
+                                .padding(20)
+                        } else {
+                            ForEach(calculatedPrayers, id: \.name) { prayer in
+                                PrayerRow(
+                                    name: prayer.name,
+                                    time: prayer.time,
+                                    icon: prayer.icon,
+                                    isNext: prayer.isNext,
+                                    isCurrent: prayer.isCurrent,
+                                    timeRemaining: prayer.timeRemaining
+                                )
+                            }
                         }
                     }
-                    .padding(.vertical, 4)
-                }
 
-                // Quick Navigation Shortcuts
-                Section {
-                    NavigationLink {
-                        MonthlyCalendarView()
-                    } label: {
-                        Label("Monthly Prayer Schedule", systemImage: "calendar")
-                    }
+                    if let night = prayerManager.prayerTimes.calculateNightTimings(for: currentTime) {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Night Timings")
+                                .font(DeenType.heading(.bold))
+                                .foregroundStyle(DeenColor.ink)
 
-                    NavigationLink {
-                        IslamicEventsView()
-                    } label: {
-                        Label("Islamic Calendar & Observances", systemImage: "star.fill")
-                    }
-                }
-
-                // Daily Prayer Times
-                Section("Today's Timings") {
-                    if prayerManager.isLoading {
-                        ProgressView("Calculating prayer times...")
-                            .frame(maxWidth: .infinity)
-                    } else {
-                        ForEach(calculatedPrayers, id: \.name) { prayer in
-                            PrayerRow(
-                                name: prayer.name,
-                                time: prayer.time,
-                                icon: prayer.icon,
-                                isNext: prayer.isNext,
-                                isCurrent: prayer.isCurrent,
-                                timeRemaining: prayer.timeRemaining
+                            NightTimingRow(
+                                title: "Tahajjud (Last Third)",
+                                time: night.formattedTahajjud,
+                                icon: "moon.stars.fill",
+                                isActive: night.isTahajjudActiveNow
                             )
-                            .listRowBackground(
-                                prayer.isNext
-                                ? Color.green.opacity(0.14)
-                                : (prayer.isCurrent ? Color.blue.opacity(0.10) : nil)
+
+                            NightTimingRow(
+                                title: "Islamic Midnight",
+                                time: night.formattedMidnight,
+                                icon: "clock.arrow.circlepath",
+                                isActive: false
                             )
                         }
                     }
                 }
-
-                // Night & Qiyam Timings (Tahajjud & Islamic Midnight)
-                if let night = prayerManager.prayerTimes.calculateNightTimings(for: currentTime) {
-                    Section("Night & Voluntary Prayers") {
-                        NightTimingRow(
-                            title: "Tahajjud (Last Third)",
-                            time: night.formattedTahajjud,
-                            icon: "moon.stars.fill",
-                            isActive: night.isTahajjudActiveNow
-                        )
-                        .listRowBackground(
-                            night.isTahajjudActiveNow ? Color.purple.opacity(0.12) : nil
-                        )
-
-                        NightTimingRow(
-                            title: "Islamic Midnight",
-                            time: night.formattedMidnight,
-                            icon: "clock.arrow.circlepath",
-                            isActive: false
-                        )
-                    }
-                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
             }
+            .background(DeenColor.canvas.ignoresSafeArea())
             .navigationTitle("Prayer Times")
-            .safeAreaPadding(.bottom, 60)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink {
-                        MonthlyCalendarView()
-                    } label: {
-                        Image(systemName: "calendar")
-                    }
-                }
-            }
             .onReceive(timer) { newTime in
                 currentTime = newTime
             }
         }
     }
-}
-
-#Preview {
-    PrayerTimesView()
-        .environmentObject(PrayerManager())
 }
 
 struct PrayerRow: View {
@@ -267,68 +267,40 @@ struct PrayerRow: View {
     var timeRemaining: String? = nil
 
     var body: some View {
+        let highlighted = isNext || isCurrent
         HStack(spacing: 12) {
-            ZStack {
-                Circle()
-                    .fill(isNext ? Color.green.opacity(0.18) : (isCurrent ? Color.blue.opacity(0.16) : Color.clear))
-                    .frame(width: 38, height: 38)
+            Image(systemName: icon)
+                .font(DeenType.body(.bold))
+                .foregroundStyle(highlighted ? DeenColor.terracotta : DeenColor.ink)
+                .frame(width: 24)
 
-                Image(systemName: icon)
-                    .font(.system(size: 18, weight: isNext ? .bold : .medium))
-                    .foregroundStyle(isNext ? Color.green : (name == "Sunrise" ? Color.orange : (isCurrent ? Color.blue : Color.green)))
-            }
-            .frame(width: 38, height: 38)
+            Text(name)
+                .font(DeenType.body(highlighted ? .bold : .regular))
+                .foregroundStyle(highlighted ? DeenColor.terracotta : DeenColor.ink)
 
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(name)
-                        .font(isNext ? .headline.weight(.bold) : .headline)
-                        .foregroundStyle(isNext ? Color.green : Color.primary)
-
-                    if isNext {
-                        Text("NEXT")
-                            .font(.system(size: 10, weight: .heavy))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2.5)
-                            .background(Color.green, in: Capsule())
-                    } else if isCurrent {
-                        Text("NOW")
-                            .font(.system(size: 10, weight: .heavy))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2.5)
-                            .background(Color.blue, in: Capsule())
-                    }
-                }
-
-
+            if isNext, let remaining = timeRemaining {
+                Text(remaining)
+                    .font(DeenType.label(.bold))
+                    .foregroundStyle(DeenColor.terracotta)
+            } else if isCurrent {
+                Text("Now")
+                    .font(DeenType.label(.bold))
+                    .foregroundStyle(DeenColor.terracotta)
             }
 
             Spacer()
 
-            VStack(alignment: .trailing, spacing: 3) {
-                Text(convertTime(time))
-                    .font(isNext ? .headline.weight(.bold) : .body)
-                    .foregroundStyle(isNext ? Color.green : Color.primary)
-
-                if let remaining = timeRemaining, isNext {
-                    Text(remaining)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.green)
-                } else if isCurrent {
-                    Text("Active now")
-                        .font(.caption2.weight(.medium))
-                        .foregroundStyle(.blue)
-                }
-            }
+            Text(convertTime(time))
+                .font(DeenType.body(highlighted ? .bold : .regular))
+                .foregroundStyle(highlighted ? DeenColor.terracotta : DeenColor.ink)
         }
-        .padding(.vertical, isNext ? 10 : 8)
+        .padding(16)
+        .background(DeenColor.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .contentShape(Rectangle())
         .onTapGesture {
             #if canImport(UIKit)
-            let impact = UIImpactFeedbackGenerator(style: isNext ? .medium : .light)
-            impact.impactOccurred()
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
             #endif
         }
         .accessibilityElement(children: .combine)
@@ -352,38 +324,23 @@ struct NightTimingRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            ZStack {
-                Circle()
-                    .fill(isActive ? Color.purple.opacity(0.2) : Color.indigo.opacity(0.12))
-                    .frame(width: 38, height: 38)
+            Image(systemName: icon)
+                .font(DeenType.body(.bold))
+                .foregroundStyle(isActive ? DeenColor.terracotta : DeenColor.ink)
+                .frame(width: 24)
 
-                Image(systemName: icon)
-                    .font(.system(size: 17, weight: isActive ? .bold : .medium))
-                    .foregroundStyle(isActive ? Color.purple : Color.indigo)
-            }
-            .frame(width: 38, height: 38)
-
-            HStack(spacing: 6) {
-                Text(title)
-                    .font(isActive ? .headline.weight(.bold) : .headline)
-                    .foregroundStyle(isActive ? Color.purple : Color.primary)
-
-                if isActive {
-                    Text("ACTIVE NOW")
-                        .font(.system(size: 9, weight: .heavy))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Color.purple, in: Capsule())
-                }
-            }
+            Text(title)
+                .font(DeenType.body(isActive ? .bold : .regular))
+                .foregroundStyle(isActive ? DeenColor.terracotta : DeenColor.ink)
 
             Spacer()
 
             Text(time)
-                .font(.system(.body, design: .rounded, weight: .semibold))
-                .foregroundStyle(isActive ? Color.purple : Color.primary)
+                .font(DeenType.body(isActive ? .bold : .regular))
+                .foregroundStyle(isActive ? DeenColor.terracotta : DeenColor.ink)
         }
-        .padding(.vertical, 4)
+        .padding(16)
+        .background(DeenColor.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }

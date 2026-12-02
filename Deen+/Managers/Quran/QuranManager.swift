@@ -3,6 +3,13 @@
 //  Deen+
 //
 
+/**
+ * [INPUT]: depends on Foundation, Combine, QuranFileManager, QuranResponse, and SurahMetadata
+ * [OUTPUT]: exports QuranManager for loading offline or remote Surah verses
+ * [POS]: verse loading and download manager under Deen+/Managers/Quran/
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+
 import Foundation
 import Combine
 
@@ -20,6 +27,10 @@ class QuranManager: ObservableObject {
 
         verses = []
         offlineError = false
+        guard (1...114).contains(surah) else {
+            isLoading = false
+            return
+        }
         isLoading = true
 
         // Load downloaded Surah first
@@ -39,9 +50,12 @@ class QuranManager: ObservableObject {
             return
         }
 
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 15.0
+
         do {
-            let (data, response) = try await URLSession.shared.data(from: url)
-            
+            let (data, response) = try await URLSession.shared.data(for: request)
+
             guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
                 offlineError = true
                 isLoading = false

@@ -1,14 +1,17 @@
-//
-//  SettingsView.swift
-//  Deen+
-//
-//  Created by Reyyan Bereka on 7/16/26.
-//
+/**
+ * [INPUT]: depends on SwiftUI, CoreLocation, Combine, MapKit, LocationManager, PrayerManager, AppIconManager, DeenColor, DeenType
+ * [OUTPUT]: exports SettingsView, LocationSearchView, and LocationSearchCompleterDelegate
+ * [POS]: application settings tab under Deen+/Views/
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 
 import SwiftUI
 import CoreLocation
 import Combine
 import MapKit
+#if canImport(UIKit)
+import UIKit
+#endif
 
 struct SettingsView: View {
     @EnvironmentObject var locationManager: LocationManager
@@ -17,212 +20,156 @@ struct SettingsView: View {
 
     @AppStorage("calculationMethod") private var calculationMethod: Int = 2
     @AppStorage("asrCalculationMethod") private var asrCalculationMethod: Int = 0
-    @AppStorage("manualLatitude") private var manualLatitude: Double = 0.0
-    @AppStorage("manualLongitude") private var manualLongitude: Double = 0.0
     @AppStorage("useManualLocation") private var useManualLocation: Bool = false
     @AppStorage("manualLocationName") private var manualLocationName: String = ""
-
     @AppStorage("appTheme") private var appTheme: String = "System"
-    @AppStorage("appAccentColor") private var appAccentColor: String = "emerald"
-    @AppStorage("menuBarStyle") private var menuBarStyle: String = "pill"
 
     @State private var showLocationSearch = false
 
-    private var accent: Color {
-        AppAccentColor(rawValue: appAccentColor)?.color ?? .green
-    }
-
     var body: some View {
         NavigationStack {
-            List {
-                // MARK: - Location & Calculation Settings
-                Section("Location & Prayer Calculations") {
-                    HStack(spacing: 14) {
-                        SettingsRowBadge(icon: "location.fill", color: .blue)
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 20) {
+                    sectionHeader("Location & Prayer Calculations")
 
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Current Location")
-                                .font(.body)
-                                .fontWeight(.medium)
-
-                            Text(useManualLocation ? manualLocationName : (locationManager.city.isEmpty ? "Locating..." : locationManager.city))
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-
-                        Spacer()
-
+                    VStack(spacing: 8) {
                         Button {
                             triggerSelectionHaptic()
                             showLocationSearch = true
                         } label: {
-                            Text("Change")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(accent)
+                            HStack {
+                                Text("Location")
+                                    .font(DeenType.body(.regular))
+                                    .foregroundStyle(DeenColor.ink)
+                                Spacer()
+                                Text(useManualLocation ? manualLocationName : (locationManager.city.isEmpty ? "Locating..." : locationManager.city))
+                                    .font(DeenType.body(.bold))
+                                    .foregroundStyle(DeenColor.terracotta)
+                            }
+                            .padding(16)
+                            .background(DeenColor.surface)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                         }
-                    }
+                        .buttonStyle(.plain)
 
-                    Picker(selection: $calculationMethod) {
-                        Text("ISNA (North America)").tag(2)
-                        Text("MWL (Muslim World League)").tag(3)
-                        Text("Egyptian General Authority").tag(5)
-                        Text("Umm Al-Qura (Makkah)").tag(4)
-                        Text("Karachi (Hanafi)").tag(1)
-                        Text("Dubai / Gulf Region").tag(8)
-                        Text("Moonsighting Committee").tag(7)
-                        Text("Tehran (Geophysics Institute)").tag(7)
-                    } label: {
-                        HStack(spacing: 14) {
-                            SettingsRowBadge(icon: "function", color: .indigo)
+                        HStack {
                             Text("Calculation Method")
-                        }
-                    }
-                    .onChange(of: calculationMethod) { _, _ in
-                        triggerSelectionHaptic()
-                        prayerManager.fetchPrayerTimes(latitude: locationManager.latitude, longitude: locationManager.longitude)
-                    }
-
-                    Picker(selection: $asrCalculationMethod) {
-                        Text("Shafi / Hanbali / Maliki (Standard)").tag(0)
-                        Text("Hanafi (Later Asr)").tag(1)
-                    } label: {
-                        HStack(spacing: 14) {
-                            SettingsRowBadge(icon: "sun.haze.fill", color: .orange)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Asr Calculation")
-                                Text("Juristic method for Asr time")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    .onChange(of: asrCalculationMethod) { _, _ in
-                        triggerSelectionHaptic()
-                        prayerManager.fetchPrayerTimes(latitude: locationManager.latitude, longitude: locationManager.longitude)
-                    }
-                }
-
-                // MARK: - Appearance & Customization
-                Section("Appearance & Icons") {
-                    NavigationLink {
-                        AppIconSelectionView()
-                    } label: {
-                        HStack(spacing: 14) {
-                            SettingsRowBadge(icon: "app.gift.fill", color: .indigo)
-                            Text("App Icon")
+                                .font(DeenType.body(.regular))
+                                .foregroundStyle(DeenColor.ink)
                             Spacer()
-                            Text(iconManager.selectedOption.displayName)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-
-                    NavigationLink {
-                        AppearanceSettingsView()
-                    } label: {
-                        HStack(spacing: 14) {
-                            SettingsRowBadge(icon: "paintbrush.fill", color: .purple)
-                            Text("Theme & Styling")
-                        }
-                    }
-
-                    // Direct Accent Color Row
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack(spacing: 14) {
-                            SettingsRowBadge(icon: "paintpalette.fill", color: .pink)
-                            Text("Accent Color")
-                        }
-
-                        HStack(spacing: 12) {
-                            ForEach(AppAccentColor.allCases) { item in
-                                Circle()
-                                    .fill(item.color)
-                                    .frame(width: 32, height: 32)
-                                    .overlay(
-                                        Circle()
-                                            .stroke(Color.primary, lineWidth: appAccentColor == item.rawValue ? 3 : 0)
-                                    )
-                                    .onTapGesture {
-                                        triggerSelectionHaptic()
-                                        appAccentColor = item.rawValue
-                                    }
+                            Picker("Calculation Method", selection: $calculationMethod) {
+                                Text("ISNA").tag(2)
+                                Text("MWL").tag(3)
+                                Text("Egyptian").tag(5)
+                                Text("Umm Al-Qura").tag(4)
+                                Text("Karachi").tag(1)
+                                Text("Dubai").tag(8)
+                                Text("Moonsighting").tag(7)
                             }
+                            .tint(DeenColor.terracotta)
                         }
-                        .padding(.vertical, 4)
-                        .padding(.leading, 42)
+                        .padding(16)
+                        .background(DeenColor.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .onChange(of: calculationMethod) { _, _ in
+                            triggerSelectionHaptic()
+                            prayerManager.fetchPrayerTimes(latitude: locationManager.latitude, longitude: locationManager.longitude)
+                        }
+
+                        HStack {
+                            Text("Asr Calculation")
+                                .font(DeenType.body(.regular))
+                                .foregroundStyle(DeenColor.ink)
+                            Spacer()
+                            Picker("Asr Calculation", selection: $asrCalculationMethod) {
+                                Text("Standard").tag(0)
+                                Text("Hanafi").tag(1)
+                            }
+                            .tint(DeenColor.terracotta)
+                        }
+                        .padding(16)
+                        .background(DeenColor.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .onChange(of: asrCalculationMethod) { _, _ in
+                            triggerSelectionHaptic()
+                            prayerManager.fetchPrayerTimes(latitude: locationManager.latitude, longitude: locationManager.longitude)
+                        }
                     }
 
-                    Picker(selection: $appTheme) {
-                        Text("System").tag("System")
-                        Text("Light").tag("Light")
-                        Text("Dark").tag("Dark")
-                    } label: {
-                        HStack(spacing: 14) {
-                            SettingsRowBadge(icon: "circle.lefthalf.filled", color: .blue)
+                    sectionHeader("Appearance")
+
+                    VStack(spacing: 8) {
+                        NavigationLink {
+                            AppIconSelectionView()
+                        } label: {
+                            settingsLinkRow(title: "App Icon", value: iconManager.selectedOption.displayName)
+                        }
+                        .buttonStyle(.plain)
+
+                        NavigationLink {
+                            AppearanceSettingsView()
+                        } label: {
+                            settingsLinkRow(title: "Theme & Typography", value: "Terracotta")
+                        }
+                        .buttonStyle(.plain)
+
+                        HStack {
                             Text("Color Scheme")
-                        }
-                    }
-
-                    Picker(selection: $menuBarStyle) {
-                        Text("Modern Pill").tag("pill")
-                        Text("Floating Capsule").tag("floating")
-                        Text("Frosted Glass").tag("glass")
-                    } label: {
-                        HStack(spacing: 14) {
-                            SettingsRowBadge(icon: "dock.rectangle", color: .teal)
-                            Text("Navigation Menu Style")
-                        }
-                    }
-                }
-
-                // MARK: - Notifications & Sound
-                Section("Notifications & Athan Alerts") {
-                    NavigationLink {
-                        NotificationSettingsView()
-                    } label: {
-                        HStack(spacing: 14) {
-                            SettingsRowBadge(icon: "bell.badge.fill", color: .red)
-                            Text("Prayer Alerts & Sounds")
+                                .font(DeenType.body(.regular))
+                                .foregroundStyle(DeenColor.ink)
                             Spacer()
-                            Text("Custom Athan")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                            Picker("Color Scheme", selection: $appTheme) {
+                                Text("System").tag("System")
+                                Text("Light").tag("Light")
+                                Text("Dark").tag("Dark")
+                            }
+                            .tint(DeenColor.terracotta)
                         }
+                        .padding(16)
+                        .background(DeenColor.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
-                }
 
-                // MARK: - Quran & Audio Settings
-                Section("Quran & Translation Audio") {
-                    NavigationLink {
-                        RecitationSettingsView()
-                    } label: {
-                        HStack(spacing: 14) {
-                            SettingsRowBadge(icon: "speaker.wave.3.fill", color: .green)
-                            Text("Reciter & Translation Voices")
+                    sectionHeader("Alerts & Audio")
+
+                    VStack(spacing: 8) {
+                        NavigationLink {
+                            NotificationSettingsView()
+                        } label: {
+                            settingsLinkRow(title: "Prayer Alerts & Sounds", value: "Configure")
                         }
-                    }
-                }
+                        .buttonStyle(.plain)
 
-                // MARK: - About & Legal
-                Section("About Deen+") {
-                    HStack(spacing: 14) {
-                        SettingsRowBadge(icon: "info.circle.fill", color: .gray)
-                        Text("Version")
-                        Spacer()
-                        Text("1.0 (19)")
-                            .foregroundStyle(.secondary)
+                        NavigationLink {
+                            RecitationSettingsView()
+                        } label: {
+                            settingsLinkRow(title: "Reciter & Translation Audio", value: "Configure")
+                        }
+                        .buttonStyle(.plain)
                     }
 
-                    HStack(spacing: 14) {
-                        SettingsRowBadge(icon: "shield.checkerboard", color: .emeraldGreen)
-                        Text("Privacy Policy")
-                        Spacer()
-                        Image(systemName: "checkmark.shield.fill")
-                            .foregroundStyle(.green)
+                    sectionHeader("About")
+
+                    VStack(spacing: 8) {
+                        HStack {
+                            Text("Version")
+                                .font(DeenType.body(.regular))
+                                .foregroundStyle(DeenColor.ink)
+                            Spacer()
+                            Text(appVersionLabel)
+                                .font(DeenType.body(.bold))
+                                .foregroundStyle(DeenColor.ink)
+                        }
+                        .padding(16)
+                        .background(DeenColor.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
                 }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
             }
+            .background(DeenColor.canvas.ignoresSafeArea())
             .navigationTitle("Settings")
-            .tint(accent)
             .sheet(isPresented: $showLocationSearch) {
                 LocationSearchView(isPresented: $showLocationSearch)
                     .environmentObject(locationManager)
@@ -231,40 +178,43 @@ struct SettingsView: View {
         }
     }
 
+    private func sectionHeader(_ title: String) -> some View {
+        Text(title)
+            .font(DeenType.heading(.bold))
+            .foregroundStyle(DeenColor.ink)
+    }
+
+    private func settingsLinkRow(title: String, value: String) -> some View {
+        HStack {
+            Text(title)
+                .font(DeenType.body(.regular))
+                .foregroundStyle(DeenColor.ink)
+            Spacer()
+            Text(value)
+                .font(DeenType.label(.bold))
+                .foregroundStyle(DeenColor.terracotta)
+            Image(systemName: "chevron.right")
+                .font(DeenType.label(.bold))
+                .foregroundStyle(DeenColor.terracotta)
+        }
+        .padding(16)
+        .background(DeenColor.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+
+    private var appVersionLabel: String {
+        let info = Bundle.main.infoDictionary
+        let shortVersion = info?["CFBundleShortVersionString"] as? String ?? "1.2.0"
+        let buildVersion = info?["CFBundleVersion"] as? String ?? "22"
+        return "\(shortVersion) (\(buildVersion))"
+    }
+
     private func triggerSelectionHaptic() {
         #if canImport(UIKit)
-        let generator = UIImpactFeedbackGenerator(style: .light)
-        generator.impactOccurred()
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
         #endif
     }
 }
-
-// MARK: - Color Extension for Badge
-
-private extension Color {
-    static let emeraldGreen = Color(red: 0.05, green: 0.65, blue: 0.45)
-}
-
-// MARK: - Settings Row Badge Component
-
-struct SettingsRowBadge: View {
-    let icon: String
-    let color: Color
-
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(color)
-                .frame(width: 28, height: 28)
-
-            Image(systemName: icon)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white)
-        }
-    }
-}
-
-// MARK: - Location Search Sheet
 
 struct LocationSearchView: View {
     @EnvironmentObject var locationManager: LocationManager
@@ -272,8 +222,6 @@ struct LocationSearchView: View {
     @Binding var isPresented: Bool
 
     @State private var searchQuery = ""
-    @State private var searchResults: [MKLocalSearchCompletion] = []
-    @State private var searchCompleter = MKLocalSearchCompleter()
     @StateObject private var completerDelegate = LocationSearchCompleterDelegate()
 
     @AppStorage("manualLatitude") private var manualLatitude: Double = 0.0
@@ -283,60 +231,58 @@ struct LocationSearchView: View {
 
     var body: some View {
         NavigationStack {
-            VStack {
-                // Auto Location Button
-                Button {
-                    useManualLocation = false
-                    locationManager.requestLocation()
-                    prayerManager.fetchPrayerTimes(latitude: locationManager.latitude, longitude: locationManager.longitude)
-                    isPresented = false
-                } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "location.fill")
-                            .foregroundStyle(.blue)
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Use Current GPS Location")
-                                .font(.body.weight(.semibold))
-                                .foregroundStyle(.primary)
-
-                            Text("Automatically detect city & coordinates")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-
-                        Spacer()
-
-                        if !useManualLocation {
-                            Image(systemName: "checkmark")
-                                .foregroundStyle(.blue)
-                        }
-                    }
-                    .padding()
-                    .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                }
-                .padding(.horizontal)
-                .padding(.top)
-
-                // Search Results List
-                List(completerDelegate.results, id: \.self) { result in
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 12) {
                     Button {
-                        selectLocation(result: result)
+                        useManualLocation = false
+                        locationManager.requestLocation()
+                        prayerManager.fetchPrayerTimes(latitude: locationManager.latitude, longitude: locationManager.longitude)
+                        isPresented = false
                     } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(result.title)
-                                .font(.body.weight(.medium))
-                                .foregroundStyle(.primary)
-
-                            Text(result.subtitle)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                        HStack {
+                            Text("Use Current GPS Location")
+                                .font(DeenType.body(.bold))
+                                .foregroundStyle(DeenColor.ink)
+                            Spacer()
+                            if !useManualLocation {
+                                Image(systemName: "checkmark")
+                                    .font(DeenType.body(.bold))
+                                    .foregroundStyle(DeenColor.terracotta)
+                            }
                         }
-                        .padding(.vertical, 4)
+                        .padding(16)
+                        .background(DeenColor.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+
+                    ForEach(completerDelegate.results, id: \.self) { result in
+                        Button {
+                            selectLocation(result: result)
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(result.title)
+                                        .font(DeenType.body(.bold))
+                                        .foregroundStyle(DeenColor.ink)
+                                    if !result.subtitle.isEmpty {
+                                        Text(result.subtitle)
+                                            .font(DeenType.label(.regular))
+                                            .foregroundStyle(DeenColor.ink)
+                                    }
+                                }
+                                Spacer()
+                            }
+                            .padding(16)
+                            .background(DeenColor.surface)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
-                .listStyle(.plain)
+                .padding(16)
             }
+            .background(DeenColor.canvas.ignoresSafeArea())
             .searchable(text: $searchQuery, prompt: "Search city or location")
             .onChange(of: searchQuery) { _, newValue in
                 completerDelegate.completer.queryFragment = newValue
@@ -348,6 +294,7 @@ struct LocationSearchView: View {
                     Button("Done") {
                         isPresented = false
                     }
+                    .foregroundStyle(DeenColor.terracotta)
                 }
             }
         }
@@ -356,7 +303,7 @@ struct LocationSearchView: View {
     private func selectLocation(result: MKLocalSearchCompletion) {
         let req = MKLocalSearch.Request(completion: result)
         let search = MKLocalSearch(request: req)
-        search.start { response, error in
+        search.start { response, _ in
             guard let item = response?.mapItems.first else { return }
             let coord = item.placemark.coordinate
             manualLatitude = coord.latitude

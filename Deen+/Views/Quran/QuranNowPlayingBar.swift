@@ -1,106 +1,54 @@
-//
-//  QuranNowPlayingBar.swift
-//  Deen+
-//
-//  Created by Reyyan Bereka on 9/9/26.
-//
+/**
+ * [INPUT]: depends on SwiftUI, RecitationPlayer, SurahMetadata, SurahNames, DeenColor, DeenType
+ * [OUTPUT]: exports QuranNowPlayingBar and QuranNowPlayingFullSheet
+ * [POS]: compact reader now-playing bar and expanded player sheet under Deen+/Views/Quran/
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 
 import SwiftUI
-#if canImport(UIKit)
-import UIKit
-#endif
 
 struct QuranNowPlayingBar: View {
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @ObservedObject var player = RecitationPlayer.shared
+    @ObservedObject var player: RecitationPlayer = .shared
     var onAyahTap: ((Int) -> Void)? = nil
 
-    @State private var showExpandedSheet = false
+    @State private var showFullSheet = false
 
-    private var currentSurah: Int? {
-        player.currentSurahId
-    }
-
-    private var currentAyah: Int {
-        player.currentAyahNumber ?? 1
-    }
-
-    private var totalAyahs: Int {
-        guard let surah = currentSurah else { return 1 }
-        let total = player.totalAyahsForCurrentSurah
-        return total > 0 ? total : SurahMetadata.get(surah).totalAyahs
-    }
-
-    private var progress: Double {
-        guard totalAyahs > 0 else { return 0 }
-        return Double(currentAyah) / Double(totalAyahs)
-    }
-
-    private var surahName: String {
-        guard let surah = currentSurah else { return "Quran Recitation" }
-        return SurahMetadata.get(surah).englishName
-    }
-
-    private var arabicSurahName: String {
-        guard let surah = currentSurah else { return "" }
-        return SurahNames.name(for: surah)
+    private var hasActiveSurah: Bool {
+        player.currentSurahId != nil
     }
 
     var body: some View {
-        if player.currentSurahId != nil, player.currentAyahNumber != nil {
-            VStack(spacing: 0) {
-                // Subtle thin progress bar along top edge
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Rectangle()
-                            .fill(Color.secondary.opacity(0.15))
-                            .frame(height: 3)
+        if hasActiveSurah, let surahId = player.currentSurahId {
+            let metadata = SurahMetadata.get(surahId)
+            let ayah = player.currentAyahNumber ?? 1
+            let total = max(1, player.totalAyahsForCurrentSurah > 0 ? player.totalAyahsForCurrentSurah : metadata.totalAyahs)
 
-                        Rectangle()
-                            .fill(Color.green)
-                            .frame(width: max(0, min(geo.size.width * CGFloat(progress), geo.size.width)), height: 3)
-                            .animation(.linear(duration: 0.25), value: progress)
-                    }
-                }
-                .frame(height: 3)
-
+            VStack(spacing: 10) {
                 HStack(spacing: 12) {
-                    // Tap left content to expand full player or center on ayah
                     Button {
-                        #if canImport(UIKit)
-                        let impact = UIImpactFeedbackGenerator(style: .light)
-                        impact.impactOccurred()
-                        #endif
-                        showExpandedSheet = true
+                        if let onAyahTap {
+                            onAyahTap(ayah)
+                        } else {
+                            showFullSheet = true
+                        }
                     } label: {
                         HStack(spacing: 10) {
-                            // Animated waveform
-                            ZStack {
-                                Circle()
-                                    .fill(Color.green.opacity(0.18))
-                                    .frame(width: 38, height: 38)
-
-                                if player.isPlaying {
-                                    Image(systemName: "waveform")
-                                        .font(.system(size: 16, weight: .bold))
-                                        .foregroundStyle(Color.green)
-                                        .symbolEffect(.variableColor.iterative, options: .repeating)
-                                } else {
-                                    Image(systemName: "waveform")
-                                        .font(.system(size: 16, weight: .semibold))
-                                        .foregroundStyle(Color.secondary)
-                                }
-                            }
+                            Image(systemName: player.isPlaying ? "waveform" : "pause.fill")
+                                .font(DeenType.heading(.bold))
+                                .foregroundStyle(DeenColor.terracotta)
+                                .frame(width: 32, height: 32)
+                                .background(DeenColor.canvas)
+                                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
 
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("\(surahName) • Ayah \(currentAyah)")
-                                    .font(.system(size: 14, weight: .semibold))
-                                    .foregroundStyle(.primary)
+                                Text("\(metadata.englishName) · Ayah \(ayah) of \(total)")
+                                    .font(DeenType.body(.bold))
+                                    .foregroundStyle(DeenColor.ink)
                                     .lineLimit(1)
 
                                 Text(player.activeReciter.shortName)
-                                    .font(.system(size: 12, weight: .medium))
-                                    .foregroundStyle(.secondary)
+                                    .font(DeenType.label(.regular))
+                                    .foregroundStyle(DeenColor.terracotta)
                                     .lineLimit(1)
                             }
                         }
@@ -109,349 +57,296 @@ struct QuranNowPlayingBar: View {
 
                     Spacer()
 
-                    // Playback Controls
-                    HStack(spacing: 14) {
-                        // Previous Ayah
+                    HStack(spacing: 6) {
                         Button {
-                            #if canImport(UIKit)
-                            let impact = UIImpactFeedbackGenerator(style: .light)
-                            impact.impactOccurred()
-                            #endif
                             player.previousAyah()
                         } label: {
                             Image(systemName: "backward.fill")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(currentAyah > 1 ? Color.primary : Color.secondary.opacity(0.3))
+                                .font(DeenType.body(.bold))
+                                .foregroundStyle(DeenColor.ink)
+                                .frame(width: 36, height: 36)
                         }
-                        .disabled(currentAyah <= 1)
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Previous ayah")
+                        .accessibilityLabel("Previous Ayah")
 
-                        // Play/Pause
                         Button {
-                            #if canImport(UIKit)
-                            let impact = UIImpactFeedbackGenerator(style: .medium)
-                            impact.impactOccurred()
-                            #endif
                             if player.isPlaying {
                                 player.pause()
                             } else {
                                 player.resume()
                             }
                         } label: {
-                            ZStack {
-                                Circle()
-                                    .fill(Color.green)
-                                    .frame(width: 36, height: 36)
-
-                                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                                    .font(.system(size: 15, weight: .bold))
-                                    .foregroundStyle(.white)
-                            }
+                            Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                                .font(DeenType.body(.bold))
+                                .foregroundStyle(DeenColor.onTerracotta)
+                                .frame(width: 40, height: 36)
+                                .background(DeenColor.terracotta)
+                                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(player.isPlaying ? "Pause recitation" : "Resume recitation")
 
-                        // Next Ayah
                         Button {
-                            #if canImport(UIKit)
-                            let impact = UIImpactFeedbackGenerator(style: .light)
-                            impact.impactOccurred()
-                            #endif
                             player.nextAyah()
                         } label: {
                             Image(systemName: "forward.fill")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(currentAyah < totalAyahs ? Color.primary : Color.secondary.opacity(0.3))
+                                .font(DeenType.body(.bold))
+                                .foregroundStyle(DeenColor.ink)
+                                .frame(width: 36, height: 36)
                         }
-                        .disabled(currentAyah >= totalAyahs)
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Next ayah")
+                        .accessibilityLabel("Next Ayah")
 
-                        // Close / Stop
                         Button {
-                            #if canImport(UIKit)
-                            let impact = UIImpactFeedbackGenerator(style: .rigid)
-                            impact.impactOccurred()
-                            #endif
-                            player.stop()
+                            showFullSheet = true
                         } label: {
-                            Image(systemName: "xmark")
-                                .font(.system(size: 12, weight: .bold))
-                                .foregroundStyle(Color.secondary)
-                                .padding(6)
-                                .background(Color.secondary.opacity(0.12), in: Circle())
+                            Image(systemName: "chevron.up")
+                                .font(DeenType.label(.bold))
+                                .foregroundStyle(DeenColor.ink)
+                                .frame(width: 32, height: 36)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Dismiss now playing")
+                        .accessibilityLabel("Expand player")
                     }
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
+
+                ProgressView(value: Double(ayah), total: Double(total))
+                    .tint(DeenColor.terracotta)
             }
-            .background(.regularMaterial)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .shadow(color: Color.black.opacity(0.12), radius: 10, x: 0, y: 4)
-            .padding(.horizontal, 12)
-            .frame(maxWidth: horizontalSizeClass == .regular ? 560 : .infinity)
-            .frame(maxWidth: .infinity, alignment: .bottom)
-            .sheet(isPresented: $showExpandedSheet) {
-                QuranNowPlayingFullSheet(
-                    onJumpToAyah: { ayah in
-                        onAyahTap?(ayah)
-                    }
-                )
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
+            .padding(14)
+            .background(DeenColor.surface)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .padding(.horizontal, 16)
+            .padding(.bottom, 8)
+            .sheet(isPresented: $showFullSheet) {
+                QuranNowPlayingFullSheet(player: player, onJumpToAyah: onAyahTap)
             }
         }
     }
 }
 
-// MARK: - Full Expanded Now Playing Sheet
-
 struct QuranNowPlayingFullSheet: View {
-    @ObservedObject var player = RecitationPlayer.shared
-    @Environment(\.dismiss) private var dismiss
+    @ObservedObject var player: RecitationPlayer = .shared
     var onJumpToAyah: ((Int) -> Void)? = nil
 
-    private var currentSurah: Int {
-        player.currentSurahId ?? 1
-    }
+    @Environment(\.dismiss) private var dismiss
 
-    private var currentAyah: Int {
-        player.currentAyahNumber ?? 1
-    }
-
-    private var totalAyahs: Int {
-        let total = player.totalAyahsForCurrentSurah
-        return total > 0 ? total : SurahMetadata.get(currentSurah).totalAyahs
-    }
-
-    private var surahName: String {
-        SurahMetadata.get(currentSurah).englishName
-    }
-
-    private var arabicSurahName: String {
-        SurahNames.name(for: currentSurah)
-    }
+    private let speedOptions: [Float] = [0.75, 1.0, 1.25, 1.5]
+    private let repeatOptions: [Int] = [1, 2, 3, 5]
+    private let sleepOptions: [Int] = [0, 15, 30, 60]
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 24) {
-                Spacer(minLength: 10)
+            ScrollView(showsIndicators: false) {
+                if let surahId = player.currentSurahId {
+                    let metadata = SurahMetadata.get(surahId)
+                    let arabicName = SurahNames.name(for: surahId)
+                    let currentAyah = player.currentAyahNumber ?? 1
+                    let totalAyahs = max(1, player.totalAyahsForCurrentSurah > 0 ? player.totalAyahsForCurrentSurah : metadata.totalAyahs)
 
-                // Calligraphic Hero Disc
-                ZStack {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [Color.green.opacity(0.25), Color.teal.opacity(0.15)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .frame(width: 170, height: 170)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                                .stroke(Color.green.opacity(0.3), lineWidth: 1.5)
-                        )
+                    VStack(spacing: 20) {
+                        VStack(spacing: 8) {
+                            Text(arabicName)
+                                .font(DeenType.arabic(36))
+                                .foregroundStyle(DeenColor.terracotta)
 
-                    VStack(spacing: 8) {
-                        Text(arabicSurahName)
-                            .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: 38))
-                            .foregroundStyle(.green)
-                            .multilineTextAlignment(.center)
+                            Text(metadata.englishName)
+                                .font(DeenType.display(.bold))
+                                .foregroundStyle(DeenColor.ink)
 
-                        Text("Surah \(currentSurah)")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .shadow(color: Color.green.opacity(0.18), radius: 16, x: 0, y: 8)
+                            Text("Ayah \(currentAyah) of \(totalAyahs) · \(player.activeReciter.displayName)")
+                                .font(DeenType.label(.regular))
+                                .foregroundStyle(DeenColor.ink)
+                                .multilineTextAlignment(.center)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(20)
+                        .background(DeenColor.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
-                // Title & Ayah Info
-                VStack(spacing: 4) {
-                    Text(surahName)
-                        .font(.title2.weight(.bold))
+                        VStack(spacing: 12) {
+                            ProgressView(value: Double(currentAyah), total: Double(totalAyahs))
+                                .tint(DeenColor.terracotta)
 
-                    Text("Ayah \(currentAyah) of \(totalAyahs)")
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
-                }
+                            HStack(spacing: 16) {
+                                Button {
+                                    player.previousAyah()
+                                } label: {
+                                    Image(systemName: "backward.fill")
+                                        .font(DeenType.heading(.bold))
+                                        .foregroundStyle(DeenColor.ink)
+                                        .frame(width: 52, height: 52)
+                                        .background(DeenColor.surface)
+                                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                }
+                                .buttonStyle(.plain)
 
-                // Ayah Scrubber Slider
-                VStack(spacing: 6) {
-                    Slider(
-                        value: Binding(
-                            get: { Double(currentAyah) },
-                            set: { newValue in
-                                let target = Int(newValue)
-                                if target != currentAyah {
-                                    player.jumpToAyah(target)
-                                    onJumpToAyah?(target)
+                                Button {
+                                    if player.isPlaying {
+                                        player.pause()
+                                    } else {
+                                        player.resume()
+                                    }
+                                } label: {
+                                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                                        .font(DeenType.heading(.bold))
+                                        .foregroundStyle(DeenColor.onTerracotta)
+                                        .frame(width: 72, height: 52)
+                                        .background(DeenColor.terracotta)
+                                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                }
+                                .buttonStyle(.plain)
+
+                                Button {
+                                    player.nextAyah()
+                                } label: {
+                                    Image(systemName: "forward.fill")
+                                        .font(DeenType.heading(.bold))
+                                        .foregroundStyle(DeenColor.ink)
+                                        .frame(width: 52, height: 52)
+                                        .background(DeenColor.surface)
+                                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+
+                        VStack(alignment: .leading, spacing: 14) {
+                            Text("RECITER")
+                                .font(DeenType.label(.bold))
+                                .foregroundStyle(DeenColor.terracotta)
+
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    ForEach(Reciter.allCases) { reciter in
+                                        let selected = player.activeReciter == reciter
+                                        Button {
+                                            player.setReciter(reciter)
+                                        } label: {
+                                            Text(reciter.shortName)
+                                                .font(DeenType.label(.bold))
+                                                .padding(.horizontal, 14)
+                                                .padding(.vertical, 10)
+                                                .background(selected ? DeenColor.terracotta : DeenColor.canvas)
+                                                .foregroundStyle(selected ? DeenColor.onTerracotta : DeenColor.ink)
+                                                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
                                 }
                             }
-                        ),
-                        in: 1...Double(max(1, totalAyahs)),
-                        step: 1
-                    )
-                    .tint(.green)
 
-                    HStack {
-                        Text("Ayah 1")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            Text("SPEED")
+                                .font(DeenType.label(.bold))
+                                .foregroundStyle(DeenColor.terracotta)
 
-                        Spacer()
-
-                        Text("Ayah \(totalAyahs)")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .padding(.horizontal, 28)
-
-                // Large Transport Controls
-                HStack(spacing: 36) {
-                    // Previous Ayah
-                    Button {
-                        #if canImport(UIKit)
-                        let impact = UIImpactFeedbackGenerator(style: .light)
-                        impact.impactOccurred()
-                        #endif
-                        player.previousAyah()
-                    } label: {
-                        Image(systemName: "backward.fill")
-                            .font(.system(size: 26))
-                            .foregroundStyle(currentAyah > 1 ? Color.primary : Color.secondary.opacity(0.3))
-                    }
-                    .disabled(currentAyah <= 1)
-
-                    // Main Play/Pause
-                    Button {
-                        #if canImport(UIKit)
-                        let impact = UIImpactFeedbackGenerator(style: .medium)
-                        impact.impactOccurred()
-                        #endif
-                        if player.isPlaying {
-                            player.pause()
-                        } else {
-                            player.resume()
-                        }
-                    } label: {
-                        ZStack {
-                            Circle()
-                                .fill(Color.green)
-                                .frame(width: 68, height: 68)
-
-                            Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                                .font(.system(size: 28, weight: .bold))
-                                .foregroundStyle(.white)
-                        }
-                        .shadow(color: Color.green.opacity(0.3), radius: 10, x: 0, y: 6)
-                    }
-
-                    // Next Ayah
-                    Button {
-                        #if canImport(UIKit)
-                        let impact = UIImpactFeedbackGenerator(style: .light)
-                        impact.impactOccurred()
-                        #endif
-                        player.nextAyah()
-                    } label: {
-                        Image(systemName: "forward.fill")
-                            .font(.system(size: 26))
-                            .foregroundStyle(currentAyah < totalAyahs ? Color.primary : Color.secondary.opacity(0.3))
-                    }
-                    .disabled(currentAyah >= totalAyahs)
-                }
-
-                // Reciter Selector Pill
-                Menu {
-                    ForEach(Reciter.allCases) { reciter in
-                        Button {
-                            player.setReciter(reciter)
-                            if !player.isPlaying {
-                                player.playSurah(surahId: currentSurah, startAyah: currentAyah, reciter: reciter)
+                            HStack(spacing: 8) {
+                                ForEach(speedOptions, id: \.self) { speed in
+                                    let selected = abs(player.playbackSpeed - speed) < 0.01
+                                    Button {
+                                        player.setPlaybackSpeed(speed)
+                                    } label: {
+                                        Text(speed == 1.0 ? "1x" : "\(speed, specifier: "%.2g")x")
+                                            .font(DeenType.label(.bold))
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 10)
+                                            .background(selected ? DeenColor.terracotta : DeenColor.canvas)
+                                            .foregroundStyle(selected ? DeenColor.onTerracotta : DeenColor.ink)
+                                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
                             }
-                        } label: {
-                            HStack {
-                                Text(reciter.displayName)
-                                if player.activeReciter == reciter {
-                                    Image(systemName: "checkmark")
+
+                            Text("REPEAT")
+                                .font(DeenType.label(.bold))
+                                .foregroundStyle(DeenColor.terracotta)
+
+                            HStack(spacing: 8) {
+                                ForEach(repeatOptions, id: \.self) { count in
+                                    let selected = player.repeatCount == count
+                                    Button {
+                                        player.setRepeatCount(count)
+                                    } label: {
+                                        Text("\(count)x")
+                                            .font(DeenType.label(.bold))
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 10)
+                                            .background(selected ? DeenColor.terracotta : DeenColor.canvas)
+                                            .foregroundStyle(selected ? DeenColor.onTerracotta : DeenColor.ink)
+                                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+
+                            Text("SLEEP TIMER")
+                                .font(DeenType.label(.bold))
+                                .foregroundStyle(DeenColor.terracotta)
+
+                            HStack(spacing: 8) {
+                                ForEach(sleepOptions, id: \.self) { mins in
+                                    let selected = player.sleepTimerRemainingMinutes == mins
+                                    Button {
+                                        player.setSleepTimer(minutes: mins)
+                                    } label: {
+                                        Text(mins == 0 ? "Off" : "\(mins)m")
+                                            .font(DeenType.label(.bold))
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 10)
+                                            .background(selected ? DeenColor.terracotta : DeenColor.canvas)
+                                            .foregroundStyle(selected ? DeenColor.onTerracotta : DeenColor.ink)
+                                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                    }
+                                    .buttonStyle(.plain)
                                 }
                             }
                         }
+                        .padding(16)
+                        .background(DeenColor.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+                        HStack(spacing: 12) {
+                            if let onJumpToAyah {
+                                Button {
+                                    onJumpToAyah(currentAyah)
+                                    dismiss()
+                                } label: {
+                                    Text("Jump to Ayah \(currentAyah)")
+                                        .font(DeenType.body(.bold))
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 12)
+                                        .background(DeenColor.surface)
+                                        .foregroundStyle(DeenColor.ink)
+                                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                }
+                                .buttonStyle(.plain)
+                            }
+
+                            Button {
+                                player.stop()
+                                dismiss()
+                            } label: {
+                                Text("Stop Audio")
+                                    .font(DeenType.body(.bold))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 12)
+                                    .background(DeenColor.terracotta)
+                                    .foregroundStyle(DeenColor.onTerracotta)
+                                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "person.wave.2.fill")
-                            .font(.subheadline)
-                        Text(player.activeReciter.displayName)
-                            .font(.subheadline.weight(.semibold))
-                        Image(systemName: "chevron.up.chevron.down")
-                            .font(.caption2)
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .background(Color.secondary.opacity(0.12), in: Capsule())
-                    .foregroundStyle(.primary)
+                    .padding(16)
+                } else {
+                    Text("No active recitation")
+                        .font(DeenType.body(.regular))
+                        .foregroundStyle(DeenColor.ink)
+                        .padding(32)
                 }
-
-                // Audio Modifiers: Speed, Repeat, Timer
-                HStack(spacing: 16) {
-                    // Speed Menu
-                    Menu {
-                        Button("0.75x") { player.setPlaybackSpeed(0.75) }
-                        Button("1.0x (Normal)") { player.setPlaybackSpeed(1.0) }
-                        Button("1.25x") { player.setPlaybackSpeed(1.25) }
-                        Button("1.5x") { player.setPlaybackSpeed(1.5) }
-                    } label: {
-                        Label(String(format: "%.2gx", player.playbackSpeed), systemImage: "gauge.with.dots.needle.bottom.50percent")
-                            .font(.caption.weight(.semibold))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(Color.secondary.opacity(0.1), in: Capsule())
-                    }
-
-                    // Repeat Menu
-                    Menu {
-                        Button("Play Once (1x)") { player.setRepeatCount(1) }
-                        Button("Repeat 2x") { player.setRepeatCount(2) }
-                        Button("Repeat 3x") { player.setRepeatCount(3) }
-                        Button("Repeat 5x") { player.setRepeatCount(5) }
-                        Button("Loop Ayah (∞)") { player.setRepeatCount(0) }
-                    } label: {
-                        Label(player.repeatCount == 0 ? "∞" : "\(player.repeatCount)x", systemImage: "repeat")
-                            .font(.caption.weight(.semibold))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(Color.secondary.opacity(0.1), in: Capsule())
-                    }
-
-                    // Sleep Timer
-                    Menu {
-                        Button("Off") { player.setSleepTimer(minutes: 0) }
-                        Button("15 Minutes") { player.setSleepTimer(minutes: 15) }
-                        Button("30 Minutes") { player.setSleepTimer(minutes: 30) }
-                        Button("45 Minutes") { player.setSleepTimer(minutes: 45) }
-                        Button("60 Minutes") { player.setSleepTimer(minutes: 60) }
-                    } label: {
-                        Label(
-                            player.sleepTimerRemainingMinutes > 0 ? "\(player.sleepTimerRemainingMinutes)m" : "Timer",
-                            systemImage: "moon.zzz"
-                        )
-                        .font(.caption.weight(.semibold))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(Color.secondary.opacity(0.1), in: Capsule())
-                    }
-                }
-
-                Spacer(minLength: 10)
             }
-            .padding()
+            .background(DeenColor.canvas.ignoresSafeArea())
             .navigationTitle("Now Playing")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -459,7 +354,7 @@ struct QuranNowPlayingFullSheet: View {
                     Button("Done") {
                         dismiss()
                     }
-                    .fontWeight(.semibold)
+                    .foregroundStyle(DeenColor.terracotta)
                 }
             }
         }

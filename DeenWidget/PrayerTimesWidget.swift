@@ -187,159 +187,134 @@ struct PrayerTimesWidgetEntryView: View {
     }
 
     private var smallView: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Image(systemName: entry.iconName)
-                    .font(.headline)
-                    .foregroundStyle(Color.green)
+                    .font(DeenType.body(.bold))
+                    .foregroundStyle(DeenColor.terracotta)
                 Spacer()
                 Text(entry.formattedTime)
-                    .font(.caption)
-                    .bold()
-                    .foregroundStyle(.white.opacity(0.8))
+                    .font(DeenType.label(.bold))
+                    .foregroundStyle(DeenColor.ink)
             }
 
             Spacer()
 
             Text(entry.nextPrayerName)
-                .font(.title2)
-                .bold()
-                .foregroundStyle(.white)
-
-            Text("Next Prayer")
-                .font(.caption2)
-                .foregroundStyle(.white.opacity(0.6))
+                .font(DeenType.heading(.bold))
+                .foregroundStyle(DeenColor.ink)
 
             Text(entry.nextPrayerDate, style: .timer)
-                .font(.headline)
-                .bold()
-                .monospacedDigit()
-                .foregroundStyle(Color.green)
+                .font(DeenType.body(.bold))
+                .foregroundStyle(DeenColor.terracotta)
         }
-        .padding()
-        .containerBackground(Color(red: 0.08, green: 0.12, blue: 0.10), for: .widget)
+        .padding(14)
+        .containerBackground(DeenColor.canvas, for: .widget)
     }
 
     private var mediumView: some View {
-        HStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 4) {
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
                     Image(systemName: entry.iconName)
-                        .font(.title3)
-                        .foregroundStyle(Color.green)
+                        .font(DeenType.heading(.bold))
+                        .foregroundStyle(DeenColor.terracotta)
                     Text(entry.nextPrayerName)
-                        .font(.title3)
-                        .bold()
-                        .foregroundStyle(.white)
+                        .font(DeenType.heading(.bold))
+                        .foregroundStyle(DeenColor.ink)
                 }
 
                 Text(entry.locationName)
-                    .font(.caption2)
-                    .foregroundStyle(.white.opacity(0.6))
+                    .font(DeenType.label(.regular))
+                    .foregroundStyle(DeenColor.ink)
+                    .lineLimit(1)
 
                 Spacer()
 
-                Text("Starts in")
-                    .font(.caption2)
-                    .foregroundStyle(.white.opacity(0.6))
-
                 Text(entry.nextPrayerDate, style: .timer)
-                    .font(.title2)
-                    .bold()
-                    .monospacedDigit()
-                    .foregroundStyle(Color.green)
+                    .font(DeenType.heading(.bold))
+                    .foregroundStyle(DeenColor.terracotta)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-
-            Divider()
-                .background(Color.white.opacity(0.2))
 
             VStack(spacing: 4) {
                 ForEach(entry.dailyPrayers, id: \.name) { p in
                     HStack {
                         Text(p.name)
-                            .font(.caption)
-                            .bold(p.isNext)
-                            .foregroundStyle(p.isNext ? Color.green : .white.opacity(0.8))
+                            .font(DeenType.label(p.isNext ? .bold : .regular))
+                            .foregroundStyle(p.isNext ? DeenColor.onTerracotta : DeenColor.ink)
                         Spacer()
                         Text(p.time)
-                            .font(.caption2)
-                            .monospacedDigit()
-                            .foregroundStyle(p.isNext ? Color.green : .white.opacity(0.6))
+                            .font(DeenType.label(p.isNext ? .bold : .regular))
+                            .foregroundStyle(p.isNext ? DeenColor.onTerracotta : DeenColor.ink)
                     }
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(p.isNext ? Color.green.opacity(0.15) : Color.clear)
-                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(p.isNext ? DeenColor.terracotta : DeenColor.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 }
             }
             .frame(maxWidth: .infinity)
         }
-        .padding()
-        .containerBackground(Color(red: 0.08, green: 0.12, blue: 0.10), for: .widget)
+        .padding(14)
+        .containerBackground(DeenColor.canvas, for: .widget)
     }
 
     private var largeView: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Deen+ Prayer Schedule")
-                        .font(.headline)
-                        .bold()
-                        .foregroundStyle(.white)
+                    Text("Prayer Schedule")
+                        .font(DeenType.heading(.bold))
+                        .foregroundStyle(DeenColor.ink)
                     Text(entry.locationName)
-                        .font(.caption)
-                        .foregroundStyle(.white.opacity(0.6))
+                        .font(DeenType.label(.regular))
+                        .foregroundStyle(DeenColor.ink)
                 }
                 Spacer()
-                Image(systemName: "moon.stars.fill")
-                    .font(.title2)
-                    .foregroundStyle(Color.green)
+                Image(systemName: entry.iconName)
+                    .font(DeenType.heading(.bold))
+                    .foregroundStyle(DeenColor.terracotta)
             }
 
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Next: \(entry.nextPrayerName)")
-                        .font(.subheadline)
-                        .bold()
-                        .foregroundStyle(.white)
+                    Text(entry.nextPrayerName)
+                        .font(DeenType.body(.bold))
+                        .foregroundStyle(DeenColor.onTerracotta)
                     Text(entry.formattedTime)
-                        .font(.caption)
-                        .foregroundStyle(.white.opacity(0.8))
+                        .font(DeenType.label(.regular))
+                        .foregroundStyle(DeenColor.onTerracotta)
                 }
                 Spacer()
                 Text(entry.nextPrayerDate, style: .timer)
-                    .font(.title)
-                    .bold()
-                    .monospacedDigit()
-                    .foregroundStyle(Color.green)
+                    .font(DeenType.heading(.bold))
+                    .foregroundStyle(DeenColor.onTerracotta)
             }
-            .padding(10)
-            .background(Color.green.opacity(0.15))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .padding(12)
+            .background(DeenColor.terracotta)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
 
             VStack(spacing: 6) {
                 ForEach(entry.dailyPrayers, id: \.name) { p in
                     HStack {
                         Text(p.name)
-                            .font(.subheadline)
-                            .bold(p.isNext)
-                            .foregroundStyle(p.isNext ? Color.green : .white)
+                            .font(DeenType.body(p.isNext ? .bold : .regular))
+                            .foregroundStyle(p.isNext ? DeenColor.terracotta : DeenColor.ink)
                         Spacer()
                         Text(p.time)
-                            .font(.subheadline)
-                            .monospacedDigit()
-                            .foregroundStyle(p.isNext ? Color.green : .white.opacity(0.7))
+                            .font(DeenType.body(p.isNext ? .bold : .regular))
+                            .foregroundStyle(p.isNext ? DeenColor.terracotta : DeenColor.ink)
                     }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(p.isNext ? Color.green.opacity(0.1) : Color.white.opacity(0.05))
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(DeenColor.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
             }
         }
-        .padding()
-        .containerBackground(Color(red: 0.08, green: 0.12, blue: 0.10), for: .widget)
+        .padding(14)
+        .containerBackground(DeenColor.canvas, for: .widget)
     }
 }
 

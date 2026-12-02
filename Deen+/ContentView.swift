@@ -1,9 +1,9 @@
-//
-//  ContentView.swift
-//  Deen+
-//
-//  Created by Reyyan Bereka on 7/16/26.
-//
+/**
+ * [INPUT]: depends on SwiftUI, PrayerManager, DeenColor, DeenType, and all primary tab views
+ * [OUTPUT]: exports TabItemType, ContentView, and CustomBottomMenuBar
+ * [POS]: root tab container under Deen+/
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 
 import SwiftUI
 #if canImport(UIKit)
@@ -47,26 +47,14 @@ enum TabItemType: Int, CaseIterable, Identifiable {
 }
 
 struct ContentView: View {
-    @State private var hideTabBar = false
     @EnvironmentObject var prayerManager: PrayerManager
     @State private var selectedTab = 0
-    @AppStorage("menuBarStyle") private var menuBarStyle: String = "pill"
-    @AppStorage("appAccentColor") private var appAccentColor: String = "emerald"
+    @AppStorage("menuBarStyle") private var menuBarStyle: String = "bar"
     @AppStorage("hasCompletedOnboardingV1") private var hasCompletedOnboarding: Bool = false
     @State private var showOnboarding: Bool = false
-    @State private var showLaunchSplash: Bool = true
-
-    private var accent: Color {
-        AppAccentColor(rawValue: appAccentColor)?.color ?? .green
-    }
-
-    private var sanitizedStyle: String {
-        menuBarStyle == "standard" ? "pill" : menuBarStyle
-    }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            // Active View Layer
+        VStack(spacing: 0) {
             Group {
                 switch selectedTab {
                 case 0:
@@ -88,108 +76,70 @@ struct ContentView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(DeenColor.canvas)
 
-            // Bottom Custom Navigation Menu Bar
-            if !hideTabBar {
-                CustomBottomMenuBar(
-                    selectedTab: $selectedTab,
-                    style: sanitizedStyle
-                )
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
-
-            // Launch Splash Animation
-            if showLaunchSplash {
-                AppLaunchSplashView(isAnimating: $showLaunchSplash)
-                    .transition(.opacity)
-                    .zIndex(100)
-            }
+            CustomBottomMenuBar(
+                selectedTab: $selectedTab,
+                style: menuBarStyle
+            )
         }
+        .background(DeenColor.canvas.ignoresSafeArea())
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .sheet(isPresented: $showOnboarding) {
             OnboardingSheetView(isPresented: $showOnboarding)
         }
         .onAppear {
-            if menuBarStyle == "standard" {
-                menuBarStyle = "pill"
+            guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else {
+                return
             }
             prayerManager.updatePrayerLiveActivity()
             if !hasCompletedOnboarding {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.3) {
-                    showOnboarding = true
-                }
+                showOnboarding = true
             }
         }
     }
 }
 
-// MARK: - Custom Bottom Navigation Bar
+// MARK: - Bottom Navigation Bar
 
 struct CustomBottomMenuBar: View {
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Binding var selectedTab: Int
     let style: String
-    @AppStorage("appAccentColor") private var appAccentColor: String = "emerald"
-    @AppStorage("menuBarShowLabels") private var menuBarShowLabels: Bool = true
     @AppStorage("menuBarHaptics") private var menuBarHaptics: Bool = true
-    @AppStorage("menuBarIndicator") private var menuBarIndicator: String = "pill"
-
-    private var accent: Color {
-        AppAccentColor(rawValue: appAccentColor)?.color ?? .green
-    }
-
-    private var shouldShowLabels: Bool {
-        style != "compact" && menuBarShowLabels
-    }
 
     var body: some View {
-        HStack(spacing: style == "compact" ? 10 : 2) {
+        HStack(spacing: 0) {
             ForEach(TabItemType.allCases) { item in
                 let isSelected = selectedTab == item.rawValue
 
                 Button {
                     if menuBarHaptics {
                         #if canImport(UIKit)
-                        let impact = UIImpactFeedbackGenerator(style: .light)
-                        impact.impactOccurred()
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         #endif
                     }
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
-                        selectedTab = item.rawValue
-                    }
+                    selectedTab = item.rawValue
                 } label: {
-                    VStack(spacing: shouldShowLabels ? 3 : 0) {
-                        Image(systemName: item.icon)
-                            .font(.system(size: isSelected ? 18 : 16, weight: isSelected ? .bold : .medium))
-                            .foregroundStyle(isSelected ? accent : .secondary)
+                    VStack(spacing: 6) {
+                        Rectangle()
+                            .fill(isSelected ? DeenColor.terracotta : Color.clear)
+                            .frame(width: 24, height: 2)
 
-                        if shouldShowLabels {
-                            Text(item.title)
-                                .font(.system(size: 10, weight: isSelected ? .bold : .medium))
-                                .foregroundStyle(isSelected ? accent : .secondary)
-                        }
+                        Image(systemName: item.icon)
+                            .font(DeenType.heading(isSelected ? .bold : .regular))
+                            .foregroundStyle(isSelected ? DeenColor.terracotta : DeenColor.ink)
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .background(
-                        ZStack {
-                            if isSelected && menuBarIndicator == "pill" {
-                                RoundedRectangle(cornerRadius: 12)
-                                    .fill(accent.opacity(0.15))
-                            }
-                        }
-                    )
+                    .padding(.vertical, 10)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(item.title)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .background(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(.ultraThinMaterial)
-                .shadow(color: .black.opacity(0.15), radius: 10, x: 0, y: 4)
-        )
-        .padding(.horizontal, 16)
-        .padding(.bottom, 8)
+        .padding(.horizontal, 8)
+        .padding(.bottom, 4)
+        .background(DeenColor.surface.ignoresSafeArea(edges: .bottom))
     }
 }

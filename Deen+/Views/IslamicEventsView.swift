@@ -1,9 +1,9 @@
-//
-//  IslamicEventsView.swift
-//  Deen+
-//
-//  Created by Reyyan Bereka on 9/5/26.
-//
+/**
+ * [INPUT]: depends on SwiftUI, HijriCalendarManager, DeenColor, DeenType
+ * [OUTPUT]: exports IslamicEventsView
+ * [POS]: annual Islamic observances view under Deen+/Views/
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 
 import SwiftUI
 
@@ -12,73 +12,60 @@ struct IslamicEventsView: View {
     private let hijriManager = HijriCalendarManager.shared
 
     var body: some View {
-        List {
-            // Current Hijri Header
-            Section {
-                let current = hijriManager.getHijriDate()
-                VStack(spacing: 8) {
+        let current = hijriManager.getHijriDate()
+
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 8) {
                     Text(current.formattedAr)
-                        .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: 24))
-                        .foregroundStyle(.green)
+                        .font(DeenType.arabic(24))
+                        .foregroundStyle(DeenColor.terracotta)
 
                     Text(current.formattedEn)
-                        .font(.headline)
-                        .foregroundStyle(.primary)
+                        .font(DeenType.heading(.bold))
+                        .foregroundStyle(DeenColor.ink)
 
                     if let event = current.event {
-                        HStack(spacing: 6) {
-                            Image(systemName: "sparkles")
-                                .foregroundStyle(.orange)
-                            Text("Today is \(event.title)")
-                                .font(.subheadline)
-                                .fontWeight(.semibold)
-                                .foregroundStyle(.orange)
-                        }
-                        .padding(.top, 4)
+                        Text("Today: \(event.title)")
+                            .font(DeenType.label(.bold))
+                            .foregroundStyle(DeenColor.terracotta)
                     }
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-            }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .background(DeenColor.surface)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
 
-            // All Key Islamic Events
-            Section("Annual Islamic Observances") {
+                Text("Annual Islamic Observances")
+                    .font(DeenType.heading(.bold))
+                    .foregroundStyle(DeenColor.ink)
+
                 ForEach(hijriManager.islamicEvents) { event in
-                    HStack(alignment: .top, spacing: 14) {
-                        Image(systemName: event.icon)
-                            .font(.title2)
-                            .foregroundStyle(.green)
-                            .frame(width: 32)
-                            .padding(.top, 2)
-
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack {
-                                Text(event.title)
-                                    .font(.headline)
-
-                                Spacer()
-
-                                Text("\(event.hijriDay) \(hijriManager.hijriMonthNamesEn[event.hijriMonth - 1])")
-                                    .font(.caption)
-                                    .fontWeight(.semibold)
-                                    .foregroundStyle(.green)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 3)
-                                    .background(Color.green.opacity(0.12))
-                                    .clipShape(Capsule())
-                            }
-
-                            Text(event.description)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text(event.title)
+                                .font(DeenType.body(.bold))
+                                .foregroundStyle(DeenColor.ink)
+                            Spacer()
+                            Text("\(event.hijriDay) \(hijriManager.hijriMonthNamesEn[event.hijriMonth - 1])")
+                                .font(DeenType.label(.bold))
+                                .foregroundStyle(DeenColor.terracotta)
                         }
+
+                        Text(event.description)
+                            .font(DeenType.label(.regular))
+                            .foregroundStyle(DeenColor.ink)
                     }
-                    .padding(.vertical, 6)
+                    .padding(16)
+                    .background(DeenColor.surface)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
         }
+        .background(DeenColor.canvas.ignoresSafeArea())
         .navigationTitle("Islamic Events")
         .navigationBarTitleDisplayMode(.inline)
-        .safeAreaPadding(.bottom, 60)
     }
 }

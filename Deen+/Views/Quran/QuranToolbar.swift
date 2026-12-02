@@ -1,261 +1,68 @@
-//
-//  QuranToolbar.swift
-//  Deen+
-//
+/**
+ * [INPUT]: depends on SwiftUI, DeenColor, DeenType
+ * [OUTPUT]: exports QuranToolbar
+ * [POS]: reader typography toolbar under Deen+/Views/Quran/
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 
 import SwiftUI
 
-
 struct QuranToolbar: View {
-
     @Binding var arabicSize: CGFloat
     @Binding var showTranslation: Bool
 
-
     var body: some View {
-
-
-        HStack(spacing: 14) {
-
-
-
+        HStack(spacing: 12) {
             Button {
-
-
                 if arabicSize > 28 {
-
                     arabicSize -= 2
-
                 }
-
-
             } label: {
-
-
-                Text("A−")
-
-                    .font(.headline)
-
-                    .frame(
-                        width: 48,
-                        height: 44
-                    )
-
-
+                Text("A-")
+                    .font(DeenType.body(.bold))
+                    .frame(width: 44, height: 40)
+                    .background(DeenColor.canvas)
+                    .foregroundStyle(DeenColor.terracotta)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
+            .buttonStyle(.plain)
 
-
-            .background(
-
-                RoundedRectangle(
-                    cornerRadius: 14
-                )
-
-                .fill(
-                    Color.green.opacity(0.12)
-                )
-
-            )
-
-
-
-
-
-
-            Text(
-                "\(Int(arabicSize))"
-            )
-
-            .font(.caption)
-
-            .foregroundStyle(
-                .secondary
-            )
-
-            .frame(
-                width: 35
-            )
-
-
-
-
-
+            Text("\(Int(arabicSize))")
+                .font(DeenType.label(.bold))
+                .foregroundStyle(DeenColor.ink)
+                .frame(width: 32)
 
             Button {
-
-
                 if arabicSize < 60 {
-
                     arabicSize += 2
-
                 }
-
-
             } label: {
-
-
                 Text("A+")
-
-                    .font(.headline)
-
-                    .frame(
-                        width: 48,
-                        height: 44
-                    )
-
-
+                    .font(DeenType.body(.bold))
+                    .frame(width: 44, height: 40)
+                    .background(DeenColor.canvas)
+                    .foregroundStyle(DeenColor.terracotta)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
+            .buttonStyle(.plain)
 
-
-            .background(
-
-                RoundedRectangle(
-                    cornerRadius: 14
-                )
-
-                .fill(
-                    Color.green.opacity(0.12)
-                )
-
-            )
-
-
-
-
-
-
-
-            Divider()
-
-                .frame(
-                    height: 30
-                )
-
-
-
-
-
-
+            Spacer()
 
             Button {
-
-
                 showTranslation.toggle()
-
-
             } label: {
-
-
-                Image(
-                    systemName:
-                        showTranslation
-                        ? "globe"
-                        : "eye.slash"
-                )
-
-                .font(.title3)
-
-                .frame(
-                    width: 44,
-                    height: 44
-                )
-
-
+                Image(systemName: showTranslation ? "globe" : "eye.slash")
+                    .font(DeenType.heading(.bold))
+                    .foregroundStyle(DeenColor.terracotta)
+                    .frame(width: 40, height: 40)
             }
-
-
-
-
-
-
-
-            Button {
-
-
-                // Audio later
-
-
-            } label: {
-
-
-                Image(
-                    systemName: "headphones"
-                )
-
-                .font(.title3)
-
-                .frame(
-                    width: 44,
-                    height: 44
-                )
-
-
-            }
-
-
-
-
-
-
-
-            Button {
-
-
-                // Search later
-
-
-            } label: {
-
-
-                Image(
-                    systemName: "magnifyingglass"
-                )
-
-                .font(.title3)
-
-                .frame(
-                    width: 44,
-                    height: 44
-                )
-
-
-            }
-
-
-
+            .buttonStyle(.plain)
         }
-
-
         .padding(.horizontal, 16)
-
         .padding(.vertical, 10)
-
-
-
-        .background(
-
-            Capsule()
-
-                .fill(
-                    Color(.systemBackground)
-                )
-
-                .shadow(
-                    color: .black.opacity(0.15),
-                    radius: 10,
-                    y: 5
-                )
-
-        )
-
-
-
+        .background(DeenColor.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .padding(.horizontal, 16)
-
-        .padding(.bottom, 10)
-
-
+        .padding(.bottom, 8)
     }
-
-
 }
