@@ -22,6 +22,10 @@ class PrayerManager: ObservableObject {
             UserDefaults.standard.set(autoDetectSettings, forKey: autoDetectKey)
             if autoDetectSettings {
                 applyAutoSettings()
+            } else {
+                UserDefaults.standard.set(calculationMethod, forKey: methodKey)
+                UserDefaults.standard.set(juristicMethod.rawValue, forKey: juristicKey)
+                UserDefaults.standard.set(highLatsMethod.rawValue, forKey: highLatsKey)
             }
         }
     }
@@ -29,6 +33,7 @@ class PrayerManager: ObservableObject {
     @Published var calculationMethod: String {
         didSet {
             UserDefaults.standard.set(calculationMethod, forKey: methodKey)
+            shareWidgetSettings()
             calculatePrayerTimes()
         }
     }
@@ -36,6 +41,7 @@ class PrayerManager: ObservableObject {
     @Published var juristicMethod: PrayTimes.AdjustmentMethod {
         didSet {
             UserDefaults.standard.set(juristicMethod.rawValue, forKey: juristicKey)
+            shareWidgetSettings()
             calculatePrayerTimes()
         }
     }
@@ -43,6 +49,7 @@ class PrayerManager: ObservableObject {
     @Published var highLatsMethod: PrayTimes.ElavationMethod {
         didSet {
             UserDefaults.standard.set(highLatsMethod.rawValue, forKey: highLatsKey)
+            shareWidgetSettings()
             calculatePrayerTimes()
         }
     }
@@ -133,6 +140,7 @@ class PrayerManager: ObservableObject {
         let initialTimes = pt.calculate(for: [activeLat, activeLon], date: Date())
         self.prayerTimes = initialTimes
 
+        shareWidgetSettings()
         NotificationManager.shared.schedulePrayerNotifications(prayerTimes: initialTimes)
         updatePrayerLiveActivity()
 
@@ -154,6 +162,15 @@ class PrayerManager: ObservableObject {
 
     deinit {
         NotificationCenter.default.removeObserver(self)
+    }
+
+    private func shareWidgetSettings() {
+        UserDefaults(suiteName: "group.com.reyber.Deen")?.set([
+            "method": calculationMethod,
+            "juristic": juristicMethod.rawValue,
+            "highLats": highLatsMethod.rawValue
+        ], forKey: "prayer_widget_settings")
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     @objc private func handleDayOrTimeChange() {

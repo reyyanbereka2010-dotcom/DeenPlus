@@ -162,7 +162,7 @@ struct AppearanceSettingsView: View {
                     }
 
                     Text("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
-                        .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: CGFloat(quranArabicFontSize)))
+                        .font(.custom("KFGQPCUthmanicScriptHAFS", size: CGFloat(quranArabicFontSize)))
                         .foregroundStyle(activeReaderTheme.primaryTextColor(colorScheme: colorScheme))
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)

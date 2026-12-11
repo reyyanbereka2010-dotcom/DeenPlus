@@ -23,7 +23,7 @@ struct SurahHeader: View {
             // Surah Title & Metadata
             VStack(spacing: 6) {
                 Text(arabicName)
-                    .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: 38))
+                    .font(.custom("KFGQPCUthmanicScriptHAFS", size: 38))
                     .foregroundStyle(currentTheme.accentColor(colorScheme: colorScheme))
 
                 Text(metadata.englishName)
@@ -60,7 +60,7 @@ struct SurahHeader: View {
                     .padding(.vertical, 4)
 
                 Text("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
-                    .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: 24))
+                    .font(.custom("KFGQPCUthmanicScriptHAFS", size: 24))
                     .foregroundStyle(currentTheme.primaryTextColor(colorScheme: colorScheme))
                     .multilineTextAlignment(.center)
             }

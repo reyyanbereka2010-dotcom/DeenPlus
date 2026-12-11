@@ -45,13 +45,18 @@ struct PrayerTimesTimelineProvider: TimelineProvider {
         let now = Date()
 
         let userDefaults = UserDefaults(suiteName: "group.com.reyber.Deen") ?? UserDefaults.standard
-        let lat = userDefaults.double(forKey: "user_latitude")
-        let lng = userDefaults.double(forKey: "user_longitude")
-        let activeLat = lat != 0 ? lat : 21.4225
-        let activeLng = lng != 0 ? lng : 39.8262
-        let city = userDefaults.string(forKey: "cached_location_city") ?? "Local Time"
+        let hasLocation = userDefaults.object(forKey: "cached_location_lat") != nil &&
+            userDefaults.object(forKey: "cached_location_lon") != nil
+        let activeLat = hasLocation ? userDefaults.double(forKey: "cached_location_lat") : 21.4225
+        let activeLng = hasLocation ? userDefaults.double(forKey: "cached_location_lon") : 39.8262
+        let city = hasLocation ? (userDefaults.string(forKey: "cached_location_city") ?? "Local Time") : "Makkah"
 
-        let entry = makeEntry(for: now, activeLat: activeLat, activeLng: activeLng, city: city)
+        let settings = userDefaults.dictionary(forKey: "prayer_widget_settings") as? [String: String] ?? [:]
+        let method = settings["method"] ?? "ISNA"
+        let juristic = settings["juristic"].flatMap(PrayTimes.AdjustmentMethod.init(rawValue:)) ?? .Standard
+        let highLats = settings["highLats"].flatMap(PrayTimes.ElavationMethod.init(rawValue:)) ?? .NightMiddle
+        let entry = makeEntry(for: now, activeLat: activeLat, activeLng: activeLng, city: city,
+                              method: method, juristic: juristic, highLats: highLats)
 
         // Schedule next refresh right after the next prayer starts, or at most in 15 minutes
         let nextUpdate = entry.nextPrayerDate > now
@@ -62,8 +67,10 @@ struct PrayerTimesTimelineProvider: TimelineProvider {
         completion(timeline)
     }
 
-    private func makeEntry(for date: Date, activeLat: Double, activeLng: Double, city: String) -> PrayerEntry {
-        let pt = PrayTimes()
+    private func makeEntry(for date: Date, activeLat: Double, activeLng: Double, city: String,
+                           method: String, juristic: PrayTimes.AdjustmentMethod,
+                           highLats: PrayTimes.ElavationMethod) -> PrayerEntry {
+        let pt = PrayTimes(method: method, juristic: juristic, highLats: highLats)
         let times = pt.calculate(for: [activeLat, activeLng], date: date)
 
         let rawPrayers: [(name: String, timeStr: String, icon: String)] = [

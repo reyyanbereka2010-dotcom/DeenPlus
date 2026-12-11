@@ -18,7 +18,7 @@ struct IslamicEventsView: View {
                 let current = hijriManager.getHijriDate()
                 VStack(spacing: 8) {
                     Text(current.formattedAr)
-                        .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: 24))
+                        .font(.custom("KFGQPCUthmanicScriptHAFS", size: 24))
                         .foregroundStyle(.green)
 
                     Text(current.formattedEn)
