@@ -146,7 +146,7 @@ struct PrayerTimesView: View {
                                     .fontWeight(.bold)
 
                                 Text(hijri.formattedAr)
-                                    .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: 18))
+                                    .font(.custom("KFGQPCUthmanicScriptHAFS", size: 18))
                                     .foregroundStyle(.green)
                             }
 

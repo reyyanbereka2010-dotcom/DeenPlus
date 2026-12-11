@@ -22,6 +22,10 @@ class PrayerManager: ObservableObject {
             UserDefaults.standard.set(autoDetectSettings, forKey: autoDetectKey)
             if autoDetectSettings {
                 applyAutoSettings()
+            } else {
+                UserDefaults.standard.set(calculationMethod, forKey: methodKey)
+                UserDefaults.standard.set(juristicMethod.rawValue, forKey: juristicKey)
+                UserDefaults.standard.set(highLatsMethod.rawValue, forKey: highLatsKey)
             }
         }
     }

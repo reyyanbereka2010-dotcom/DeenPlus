@@ -45,11 +45,11 @@ struct PrayerTimesTimelineProvider: TimelineProvider {
         let now = Date()
 
         let userDefaults = UserDefaults(suiteName: "group.com.reyber.Deen") ?? UserDefaults.standard
-        let lat = userDefaults.double(forKey: "user_latitude")
-        let lng = userDefaults.double(forKey: "user_longitude")
-        let activeLat = lat != 0 ? lat : 21.4225
-        let activeLng = lng != 0 ? lng : 39.8262
-        let city = userDefaults.string(forKey: "cached_location_city") ?? "Local Time"
+        let hasLocation = userDefaults.object(forKey: "cached_location_lat") != nil &&
+            userDefaults.object(forKey: "cached_location_lon") != nil
+        let activeLat = hasLocation ? userDefaults.double(forKey: "cached_location_lat") : 21.4225
+        let activeLng = hasLocation ? userDefaults.double(forKey: "cached_location_lon") : 39.8262
+        let city = hasLocation ? (userDefaults.string(forKey: "cached_location_city") ?? "Local Time") : "Makkah"
 
         let entry = makeEntry(for: now, activeLat: activeLat, activeLng: activeLng, city: city)
 

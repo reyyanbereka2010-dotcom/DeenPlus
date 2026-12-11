@@ -57,7 +57,7 @@ struct DownloadsView: View {
                                 Text(arabic)
                                     .font(
                                         .custom(
-                                            "KFGQPC Uthmanic Script HAFS Regular",
+                                            "KFGQPCUthmanicScriptHAFS",
                                             size: 18
                                         )
                                     )

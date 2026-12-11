@@ -177,7 +177,7 @@ struct TasbihView: View {
                         VStack(spacing: 14) {
                             if !currentPreset.arabic.isEmpty {
                                 Text(currentPreset.arabic)
-                                    .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: 36))
+                                    .font(.custom("KFGQPCUthmanicScriptHAFS", size: 36))
                                     .multilineTextAlignment(.center)
                                     .foregroundStyle(.green)
                                     .padding(.top, 8)

@@ -259,7 +259,7 @@ struct QuranNowPlayingFullSheet: View {
 
                     VStack(spacing: 8) {
                         Text(arabicSurahName)
-                            .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: 38))
+                            .font(.custom("KFGQPCUthmanicScriptHAFS", size: 38))
                             .foregroundStyle(.green)
                             .multilineTextAlignment(.center)
 

@@ -221,7 +221,7 @@ struct VerseRow: View {
 
     private var arabicView: some View {
         Text(verse.arabic)
-            .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: arabicSize))
+            .font(.custom("KFGQPCUthmanicScriptHAFS", size: arabicSize))
             .multilineTextAlignment(.trailing)
             .lineSpacing(18)
             .environment(\.layoutDirection, .rightToLeft)

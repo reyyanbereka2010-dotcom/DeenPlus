@@ -58,7 +58,7 @@ struct AppLaunchSplashView: View {
                         .foregroundStyle(.primary)
 
                     Text("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
-                        .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: 18))
+                        .font(.custom("KFGQPCUthmanicScriptHAFS", size: 18))
                         .foregroundStyle(.green)
                 }
                 .opacity(opacity)

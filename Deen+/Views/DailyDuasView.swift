@@ -264,7 +264,7 @@ struct DuaCardRow: View {
 
             // Arabic Text
             Text(dua.arabic)
-                .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: 22))
+                .font(.custom("KFGQPCUthmanicScriptHAFS", size: 22))
                 .multilineTextAlignment(.trailing)
                 .lineSpacing(6)
                 .frame(maxWidth: .infinity, alignment: .trailing)

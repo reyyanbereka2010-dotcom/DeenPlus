@@ -15,8 +15,6 @@ struct SettingsView: View {
     @EnvironmentObject var prayerManager: PrayerManager
     @ObservedObject private var iconManager = AppIconManager.shared
 
-    @AppStorage("calculationMethod") private var calculationMethod: Int = 2
-    @AppStorage("asrCalculationMethod") private var asrCalculationMethod: Int = 0
     @AppStorage("manualLatitude") private var manualLatitude: Double = 0.0
     @AppStorage("manualLongitude") private var manualLongitude: Double = 0.0
     @AppStorage("useManualLocation") private var useManualLocation: Bool = false
@@ -62,29 +60,36 @@ struct SettingsView: View {
                         }
                     }
 
-                    Picker(selection: $calculationMethod) {
-                        Text("ISNA (North America)").tag(2)
-                        Text("MWL (Muslim World League)").tag(3)
-                        Text("Egyptian General Authority").tag(5)
-                        Text("Umm Al-Qura (Makkah)").tag(4)
-                        Text("Karachi (Hanafi)").tag(1)
-                        Text("Dubai / Gulf Region").tag(8)
-                        Text("Moonsighting Committee").tag(7)
-                        Text("Tehran (Geophysics Institute)").tag(7)
+                    Toggle("Automatically detect calculation settings", isOn: $prayerManager.autoDetectSettings)
+
+                    Picker(selection: Binding(
+                        get: { prayerManager.calculationMethod },
+                        set: {
+                            prayerManager.autoDetectSettings = false
+                            prayerManager.calculationMethod = $0
+                        }
+                    )) {
+                        ForEach(PrayTimes.availableMethodKeys, id: \.key) { method in
+                            Text(method.name).tag(method.key)
+                        }
                     } label: {
                         HStack(spacing: 14) {
                             SettingsRowBadge(icon: "function", color: .indigo)
                             Text("Calculation Method")
                         }
                     }
-                    .onChange(of: calculationMethod) { _, _ in
-                        triggerSelectionHaptic()
-                        prayerManager.fetchPrayerTimes(latitude: locationManager.latitude, longitude: locationManager.longitude)
-                    }
+                    .disabled(prayerManager.autoDetectSettings)
 
-                    Picker(selection: $asrCalculationMethod) {
-                        Text("Shafi / Hanbali / Maliki (Standard)").tag(0)
-                        Text("Hanafi (Later Asr)").tag(1)
+                    Picker(selection: Binding(
+                        get: { prayerManager.juristicMethod },
+                        set: {
+                            prayerManager.autoDetectSettings = false
+                            prayerManager.juristicMethod = $0
+                        }
+                    )) {
+                        Text("Shafi / Hanbali / Maliki (Standard)").tag(PrayTimes.AdjustmentMethod.Standard)
+                        Text("Hanafi (Later Asr)").tag(PrayTimes.AdjustmentMethod.Hanafi)
+                        Text("Jafari").tag(PrayTimes.AdjustmentMethod.Jafari)
                     } label: {
                         HStack(spacing: 14) {
                             SettingsRowBadge(icon: "sun.haze.fill", color: .orange)
@@ -96,10 +101,7 @@ struct SettingsView: View {
                             }
                         }
                     }
-                    .onChange(of: asrCalculationMethod) { _, _ in
-                        triggerSelectionHaptic()
-                        prayerManager.fetchPrayerTimes(latitude: locationManager.latitude, longitude: locationManager.longitude)
-                    }
+                    .disabled(prayerManager.autoDetectSettings)
                 }
 
                 // MARK: - Appearance & Customization
@@ -367,6 +369,7 @@ struct LocationSearchView: View {
             locationManager.latitude = coord.latitude
             locationManager.longitude = coord.longitude
             locationManager.city = result.title
+            locationManager.shareLocation(latitude: coord.latitude, longitude: coord.longitude, city: result.title)
 
             prayerManager.fetchPrayerTimes(latitude: coord.latitude, longitude: coord.longitude)
             isPresented = false

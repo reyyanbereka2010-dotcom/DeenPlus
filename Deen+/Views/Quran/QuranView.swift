@@ -167,7 +167,7 @@ struct QuranView: View {
                                             Spacer()
 
                                             Text(arabic)
-                                                .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: 22))
+                                                .font(.custom("KFGQPCUthmanicScriptHAFS", size: 22))
                                                 .foregroundStyle(.green)
                                         }
                                         .padding(.vertical, 4)
@@ -220,7 +220,7 @@ struct QuranView: View {
                                             Spacer()
 
                                             Text(juz.arabicName)
-                                                .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: 20))
+                                                .font(.custom("KFGQPCUthmanicScriptHAFS", size: 20))
                                                 .foregroundStyle(.green)
                                         }
                                         .padding(.vertical, 4)

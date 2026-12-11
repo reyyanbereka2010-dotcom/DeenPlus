@@ -456,7 +456,7 @@ struct HomeView: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(greeting.arabic)
-                        .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: 18))
+                        .font(.custom("KFGQPCUthmanicScriptHAFS", size: 18))
                         .foregroundStyle(.white.opacity(0.85))
                     
                     Text(greeting.title)
@@ -882,7 +882,7 @@ struct HomeView: View {
             
             // Arabic Text
             Text(ayah.arabic)
-                .font(.custom("KFGQPC Uthmanic Script HAFS Regular", size: 22))
+                .font(.custom("KFGQPCUthmanicScriptHAFS", size: 22))
                 .multilineTextAlignment(.trailing)
                 .foregroundStyle(.white)
                 .lineSpacing(10)
