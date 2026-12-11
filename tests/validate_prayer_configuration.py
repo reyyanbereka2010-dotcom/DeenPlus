@@ -48,6 +48,16 @@ class PrayerConfigurationTests(unittest.TestCase):
         self.assertIn('return "adhan.caf"', manager)
         self.assertIn('UNNotificationSoundName("adhan_takbeer.caf")', manager)
 
+    def test_widget_reads_active_calculation_settings(self):
+        manager = read("Deen+/Managers/PrayerManager.swift")
+        widget = read("DeenWidget/PrayerTimesWidget.swift")
+        self.assertGreaterEqual(manager.count("shareWidgetSettings()"), 5)
+        for value in ("prayer_widget_settings", '"method"', '"juristic"', '"highLats"'):
+            self.assertIn(value, manager)
+            self.assertIn(value, widget)
+        self.assertIn("PrayTimes(method: method, juristic: juristic, highLats: highLats)", widget)
+        self.assertIn("WidgetCenter.shared.reloadAllTimelines()", manager)
+
     def test_font_call_sites_use_postscript_name(self):
         swift = "\n".join(path.read_text() for path in (ROOT / "Deen+").rglob("*.swift"))
         self.assertNotIn('"KFGQPC Uthmanic Script HAFS Regular"', swift)
