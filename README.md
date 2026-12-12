@@ -2,11 +2,22 @@
 
 # Deen+
 
-An offline iOS Islamic prayer app made with SwiftUI.
+Offline prayer times, Quran, and Qibla for iPhone. Built with SwiftUI.
 
-The current TestFlight build is **1.2.0 (19)**, uploaded October 3, 2026. These docs were last updated on November 28, 2026.
+**[Join the TestFlight beta](https://testflight.apple.com/join/6vMXUXMy)** · [Recent development](#recent-development)
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+
+## Recent development
+
+**December 11, 2026 · [Merged into main](https://github.com/reyyanbereka2010-dotcom/DeenPlus/pull/2)**
+
+- Prayer calculation method and Asr preferences now save and carry over to the widget.
+- The prayer widget uses the location you selected in the app.
+- Quran text uses the bundled Uthmanic font correctly.
+- Prayer alerts use a short takbeer; the full adhan is still available in the app.
+
+These changes are in the source code. Check TestFlight for the build currently available to testers.
 
 ---
 
@@ -43,8 +54,6 @@ The current TestFlight build is **1.2.0 (19)**, uploaded October 3, 2026. These 
 1. Install [TestFlight](https://apps.apple.com/app/testflight/id899247664) from the App Store.
 2. Open the public beta link: [https://testflight.apple.com/join/6vMXUXMy](https://testflight.apple.com/join/6vMXUXMy)
 3. Install Deen+.
-
-This is the current beta (version 1.2.0, build 19). TestFlight builds expire 90 days after upload, so this build remains installable into early January 2027.
 
 **Method 2 — Build from source**
 
