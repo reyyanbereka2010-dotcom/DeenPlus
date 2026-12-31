@@ -1,5 +1,5 @@
 /**
- * [INPUT]: depends on Foundation, CoreLocation, and Combine
+ * [INPUT]: depends on Foundation, CoreLocation, Combine, and WidgetKit
  * [OUTPUT]: exports LocationManager for user location updates and reverse geocoding
  * [POS]: location service under Deen+/Managers/
  * [PROTOCOL]: Update this header on change, then check AGENTS.md
@@ -8,6 +8,7 @@
 import Foundation
 import CoreLocation
 import Combine
+import WidgetKit
 
 class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
 
@@ -16,6 +17,7 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     private let cachedCountryKey = "cached_location_country_code"
     private let cachedLatKey = "cached_location_lat"
     private let cachedLonKey = "cached_location_lon"
+    private let sharedDefaults = UserDefaults(suiteName: "group.com.reyber.Deen")
 
     @Published var city: String
     @Published var countryCode: String?
@@ -35,6 +37,22 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
         self.authorizationStatus = manager.authorizationStatus
+
+        let defaults = UserDefaults.standard
+        if defaults.bool(forKey: "useManualLocation") {
+            shareLocation(latitude: defaults.double(forKey: "manualLatitude"),
+                          longitude: defaults.double(forKey: "manualLongitude"),
+                          city: defaults.string(forKey: "manualLocationName") ?? "Unknown")
+        } else if defaults.object(forKey: cachedLatKey) != nil && defaults.object(forKey: cachedLonKey) != nil {
+            shareLocation(latitude: latitude, longitude: longitude, city: city)
+        }
+    }
+
+    func shareLocation(latitude: Double, longitude: Double, city: String) {
+        sharedDefaults?.set(latitude, forKey: cachedLatKey)
+        sharedDefaults?.set(longitude, forKey: cachedLonKey)
+        sharedDefaults?.set(city, forKey: cachedCityKey)
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     func requestLocation() {
@@ -63,6 +81,9 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
 
         UserDefaults.standard.set(lat, forKey: cachedLatKey)
         UserDefaults.standard.set(lon, forKey: cachedLonKey)
+        if !UserDefaults.standard.bool(forKey: "useManualLocation") {
+            shareLocation(latitude: lat, longitude: lon, city: "Local Time")
+        }
 
         DispatchQueue.main.async {
             self.latitude = lat
@@ -92,10 +113,14 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
 
             if resolved != "Unknown" {
                 UserDefaults.standard.set(resolved, forKey: self.cachedCityKey)
+                if !UserDefaults.standard.bool(forKey: "useManualLocation") {
+                    self.shareLocation(latitude: lat, longitude: lon, city: resolved)
+                }
             }
 
             if let isoCode = placemark.isoCountryCode {
                 UserDefaults.standard.set(isoCode, forKey: self.cachedCountryKey)
+                self.sharedDefaults?.set(isoCode, forKey: self.cachedCountryKey)
             }
 
             DispatchQueue.main.async {

@@ -27,7 +27,7 @@ enum NotificationSoundOption: String, CaseIterable, Identifiable, Sendable {
         case .adhanTakbeer:
             return "Takbeer Alert (26s)"
         case .adhanFull:
-            return "Full Adhan (3 min)"
+            return "Full Adhan in app"
         case .defaultChime:
             return "Standard iOS Tone"
         case .silent:
@@ -40,7 +40,7 @@ enum NotificationSoundOption: String, CaseIterable, Identifiable, Sendable {
         case .adhanTakbeer:
             return "Opening Takbeerat (lock-screen notification compliant)"
         case .adhanFull:
-            return "Full Adhan audio (adhan.caf)"
+            return "Full adhan in app; notifications use the 26-second takbeer"
         case .defaultChime:
             return "Default iOS notification chime"
         case .silent:
@@ -111,7 +111,7 @@ class NotificationManager {
         case .adhanTakbeer:
             content.sound = UNNotificationSound(named: UNNotificationSoundName("adhan_takbeer.caf"))
         case .adhanFull:
-            content.sound = UNNotificationSound(named: UNNotificationSoundName("adhan.caf"))
+            content.sound = UNNotificationSound(named: UNNotificationSoundName("adhan_takbeer.caf"))
         case .defaultChime:
             content.sound = .default
         case .silent:
@@ -318,7 +318,7 @@ class NotificationManager {
         case .adhanTakbeer:
             content.sound = UNNotificationSound(named: UNNotificationSoundName("adhan_takbeer.caf"))
         case .adhanFull:
-            content.sound = UNNotificationSound(named: UNNotificationSoundName("adhan.caf"))
+            content.sound = UNNotificationSound(named: UNNotificationSoundName("adhan_takbeer.caf"))
         case .defaultChime:
             content.sound = .default
         case .silent:

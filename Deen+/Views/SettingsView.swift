@@ -18,8 +18,6 @@ struct SettingsView: View {
     @EnvironmentObject var prayerManager: PrayerManager
     @ObservedObject private var iconManager = AppIconManager.shared
 
-    @AppStorage("calculationMethod") private var calculationMethod: Int = 2
-    @AppStorage("asrCalculationMethod") private var asrCalculationMethod: Int = 0
     @AppStorage("useManualLocation") private var useManualLocation: Bool = false
     @AppStorage("manualLocationName") private var manualLocationName: String = ""
     @AppStorage("appTheme") private var appTheme: String = "System"
@@ -53,27 +51,44 @@ struct SettingsView: View {
                         .buttonStyle(.plain)
 
                         HStack {
-                            Text("Calculation Method")
+                            Text("Automatically detect calculation settings")
                                 .font(DeenType.body(.regular))
                                 .foregroundStyle(DeenColor.ink)
                             Spacer()
-                            Picker("Calculation Method", selection: $calculationMethod) {
-                                Text("ISNA").tag(2)
-                                Text("MWL").tag(3)
-                                Text("Egyptian").tag(5)
-                                Text("Umm Al-Qura").tag(4)
-                                Text("Karachi").tag(1)
-                                Text("Dubai").tag(8)
-                                Text("Moonsighting").tag(7)
-                            }
-                            .tint(DeenColor.terracotta)
+                            Toggle("Automatically detect calculation settings", isOn: $prayerManager.autoDetectSettings)
+                                .labelsHidden()
+                                .tint(DeenColor.terracotta)
                         }
                         .padding(16)
                         .background(DeenColor.surface)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .onChange(of: calculationMethod) { _, _ in
+
+                        HStack {
+                            Text("Calculation Method")
+                                .font(DeenType.body(.regular))
+                                .foregroundStyle(DeenColor.ink)
+                            Spacer()
+                            Picker(selection: Binding(
+                                get: { prayerManager.calculationMethod },
+                                set: {
+                                    prayerManager.autoDetectSettings = false
+                                    prayerManager.calculationMethod = $0
+                                }
+                            )) {
+                                ForEach(PrayTimes.availableMethodKeys, id: \.key) { method in
+                                    Text(method.name).tag(method.key)
+                                }
+                            } label: {
+                                Text("Calculation Method")
+                            }
+                            .tint(DeenColor.terracotta)
+                            .disabled(prayerManager.autoDetectSettings)
+                        }
+                        .padding(16)
+                        .background(DeenColor.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .onChange(of: prayerManager.calculationMethod) { _, _ in
                             triggerSelectionHaptic()
-                            prayerManager.fetchPrayerTimes(latitude: locationManager.latitude, longitude: locationManager.longitude)
                         }
 
                         HStack {
@@ -81,18 +96,27 @@ struct SettingsView: View {
                                 .font(DeenType.body(.regular))
                                 .foregroundStyle(DeenColor.ink)
                             Spacer()
-                            Picker("Asr Calculation", selection: $asrCalculationMethod) {
-                                Text("Standard").tag(0)
-                                Text("Hanafi").tag(1)
+                            Picker(selection: Binding(
+                                get: { prayerManager.juristicMethod },
+                                set: {
+                                    prayerManager.autoDetectSettings = false
+                                    prayerManager.juristicMethod = $0
+                                }
+                            )) {
+                                Text("Standard").tag(PrayTimes.AdjustmentMethod.Standard)
+                                Text("Hanafi").tag(PrayTimes.AdjustmentMethod.Hanafi)
+                                Text("Jafari").tag(PrayTimes.AdjustmentMethod.Jafari)
+                            } label: {
+                                Text("Asr Calculation")
                             }
                             .tint(DeenColor.terracotta)
+                            .disabled(prayerManager.autoDetectSettings)
                         }
                         .padding(16)
                         .background(DeenColor.surface)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .onChange(of: asrCalculationMethod) { _, _ in
+                        .onChange(of: prayerManager.juristicMethod) { _, _ in
                             triggerSelectionHaptic()
-                            prayerManager.fetchPrayerTimes(latitude: locationManager.latitude, longitude: locationManager.longitude)
                         }
                     }
 
@@ -314,6 +338,7 @@ struct LocationSearchView: View {
             locationManager.latitude = coord.latitude
             locationManager.longitude = coord.longitude
             locationManager.city = result.title
+            locationManager.shareLocation(latitude: coord.latitude, longitude: coord.longitude, city: result.title)
 
             prayerManager.fetchPrayerTimes(latitude: coord.latitude, longitude: coord.longitude)
             isPresented = false

@@ -70,6 +70,6 @@ enum DeenType {
     }
 
     static func arabic(_ size: CGFloat = 24) -> Font {
-        .custom("KFGQPC Uthmanic Script HAFS Regular", size: size)
+        .custom("KFGQPCUthmanicScriptHAFS", size: size)
     }
 }
