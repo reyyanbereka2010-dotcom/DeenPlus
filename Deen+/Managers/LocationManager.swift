@@ -1,3 +1,10 @@
+/**
+ * [INPUT]: depends on Foundation, CoreLocation, Combine, and WidgetKit
+ * [OUTPUT]: exports LocationManager for user location updates and reverse geocoding
+ * [POS]: location service under Deen+/Managers/
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
+
 import Foundation
 import CoreLocation
 import Combine
@@ -28,7 +35,7 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         super.init()
 
         manager.delegate = self
-        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
         self.authorizationStatus = manager.authorizationStatus
 
         let defaults = UserDefaults.standard

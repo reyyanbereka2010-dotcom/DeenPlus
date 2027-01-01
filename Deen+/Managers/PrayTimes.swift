@@ -9,7 +9,7 @@
 
 import Foundation
 
-class PrayTimes {
+nonisolated class PrayTimes {
 
     // MARK: - Enumerations
 
@@ -380,6 +380,8 @@ class PrayTimes {
             self.highLats = hl
         }
     }
+
+    deinit {}
 
     // MARK: - Configuration Methods
 

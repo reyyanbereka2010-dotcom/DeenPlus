@@ -14,10 +14,14 @@ struct Deen_App: App {
     @AppStorage("appTheme")
     private var appTheme = "System"
     @AppStorage("appAccentColor")
-    private var appAccentColor = "emerald"
+    private var appAccentColor = "terracotta"
 
     private var accentColor: Color {
-        AppAccentColor(rawValue: appAccentColor)?.color ?? .green
+        DeenColor.terracotta
+    }
+
+    private var isRunningTests: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
 
     @Environment(\.scenePhase) private var scenePhase
@@ -26,6 +30,9 @@ struct Deen_App: App {
     @StateObject private var prayerManager = PrayerManager()
 
     init() {
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else {
+            return
+        }
         BackgroundTaskManager.shared.registerBackgroundTasks()
         NotificationManager.shared.requestPermission()
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
@@ -47,6 +54,7 @@ struct Deen_App: App {
                 .preferredColorScheme(colorScheme)
                 .tint(accentColor)
                 .onChange(of: scenePhase) { _, newPhase in
+                    guard !isRunningTests else { return }
                     if newPhase == .active {
                         prayerManager.updatePrayerLiveActivity()
                     } else if newPhase == .background {

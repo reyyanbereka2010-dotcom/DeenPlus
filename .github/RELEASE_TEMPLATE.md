@@ -1,11 +1,25 @@
-## Deen+ v1.1.5
+## Deen+ vX.Y.Z
 
-### What's New:
-- **Customizable Menu Bar**: Introduced custom rectangular menu bar options (Modern Pill / Rectangle, Floating Capsule, or Native Standard Tab Bar), selectable directly from **Settings > Appearance**.
-- **All 7 Tabs Visible at a Glance**: All main features (Home, Prayers, Quran, Duas, Qibla, Tasbih, Settings) are now directly accessible with sleek active indicators without being buried behind a "More" menu.
-- **Scroll Timing & Safe Area Polishing**: Improved Quran reader initial scroll synchronization and added bottom padding to all views so content is never obstructed by the floating navigation bar.
-- **Enhanced Native Navigation**: Clean back buttons and seamless transitions across all subviews.
+### Highlights
 
-### Sideloading Instructions:
-1. Download `Deen+.ipa` below.
-2. Sideload via AltStore, SideStore, TrollStore, or Sideloadly.
+- Describe the most important user-facing change.
+- Describe a second change or improvement.
+
+### Fixes
+
+- Describe user-visible bug fixes.
+
+### Compatibility
+
+- Minimum iOS version: 17.0
+- Required migration or setup steps: None
+
+### Distribution
+
+- TestFlight: https://testflight.apple.com/join/6vMXUXMy
+- Attach the matching `Deen+.ipa` when distributing a sideloadable build.
+
+### Sideloading
+
+1. Download the attached `Deen+.ipa`.
+2. Install it with a trusted sideloading tool such as AltStore, SideStore, TrollStore, or Sideloadly.

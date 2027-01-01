@@ -1,39 +1,58 @@
-//
-//  AyahWidget.swift
-//  DeenWidget
-//
-//  Created by Reyyan Bereka on 9/19/26.
-//
+/**
+ * [INPUT]: depends on WidgetKit, SwiftUI, DeenColor, DeenType
+ * [OUTPUT]: exports AyahEntry, AyahTimelineProvider, AyahWidgetEntryView, and AyahWidget
+ * [POS]: Daily Ayah home-screen widget under DeenWidget/
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 
 import WidgetKit
 import SwiftUI
 
 struct AyahEntry: TimelineEntry {
     let date: Date
-    let arabicText: String
-    let englishText: String
-    let surahInfo: String
+    let arabic: String
+    let translation: String
+    let reference: String
 }
 
 struct AyahTimelineProvider: TimelineProvider {
+    private let sampleAyahs: [(arabic: String, translation: String, reference: String)] = [
+        ("فَإِنَّ مَعَ الْعُسْرِ يُسْرًا", "For indeed, with hardship will be ease.", "Ash-Sharh 94:5"),
+        ("أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ", "Unquestionably, by the remembrance of Allah hearts are assured.", "Ar-Ra'd 13:28"),
+        ("لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا", "Allah does not charge a soul except within its capacity.", "Al-Baqarah 2:286"),
+        ("وَهُوَ مَعَكُمْ أَيْنَ مَا كُنتُمْ", "And He is with you wherever you are.", "Al-Hadid 57:4"),
+        ("فَاذْكُرُونِي أَذْكُرْكُمْ", "So remember Me; I will remember you.", "Al-Baqarah 2:152")
+    ]
+
     func placeholder(in context: Context) -> AyahEntry {
         AyahEntry(
             date: Date(),
-            arabicText: "إِنَّ مَعَ الْعُسْرِ يُسْرًا",
-            englishText: "Indeed, with hardship will come ease.",
-            surahInfo: "Surah Ash-Sharh (94:6)"
+            arabic: sampleAyahs[0].arabic,
+            translation: sampleAyahs[0].translation,
+            reference: sampleAyahs[0].reference
         )
     }
 
     func getSnapshot(in context: Context, completion: @escaping (AyahEntry) -> Void) {
-        completion(placeholder(in: context))
+        completion(entry(for: Date()))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<AyahEntry>) -> Void) {
-        let entry = placeholder(in: context)
-        let nextUpdate = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date().addingTimeInterval(86400)
-        let timeline = Timeline(entries: [entry], policy: .after(nextUpdate))
-        completion(timeline)
+        let now = Date()
+        let entry = entry(for: now)
+        let nextUpdate = Calendar.current.date(byAdding: .hour, value: 4, to: now) ?? now.addingTimeInterval(14400)
+        completion(Timeline(entries: [entry], policy: .after(nextUpdate)))
+    }
+
+    private func entry(for date: Date) -> AyahEntry {
+        let dayIndex = Calendar.current.ordinality(of: .day, in: .year, for: date) ?? 0
+        let pick = sampleAyahs[dayIndex % sampleAyahs.count]
+        return AyahEntry(
+            date: date,
+            arabic: pick.arabic,
+            translation: pick.translation,
+            reference: pick.reference
+        )
     }
 }
 
@@ -42,38 +61,35 @@ struct AyahWidgetEntryView: View {
     @Environment(\.widgetFamily) var family
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Image(systemName: "book.fill")
-                    .font(.caption)
-                    .foregroundStyle(Color.green)
-                Text("Ayah of the Day")
-                    .font(.caption)
-                    .bold()
-                    .foregroundStyle(Color.green)
+                Text(entry.reference)
+                    .font(DeenType.label(.bold))
+                    .foregroundStyle(DeenColor.terracotta)
                 Spacer()
+                Image(systemName: "book.closed.fill")
+                    .font(DeenType.label(.bold))
+                    .foregroundStyle(DeenColor.terracotta)
             }
 
-            Text(entry.arabicText)
-                .font(.system(size: family == .systemLarge ? 20 : 16, weight: .bold, design: .serif))
-                .multilineTextAlignment(.leading)
-                .foregroundStyle(.white)
+            Spacer(minLength: 0)
+
+            Text(entry.arabic)
+                .font(DeenType.arabic(family == .systemSmall ? 18 : 22))
+                .foregroundStyle(DeenColor.ink)
+                .multilineTextAlignment(.trailing)
+                .frame(maxWidth: .infinity, alignment: .trailing)
                 .lineLimit(family == .systemSmall ? 2 : 3)
 
-            Text(entry.englishText)
-                .font(.system(size: 13, weight: .regular))
-                .foregroundStyle(.white.opacity(0.8))
-                .lineLimit(family == .systemSmall ? 2 : 3)
-
-            Spacer()
-
-            Text(entry.surahInfo)
-                .font(.caption2)
-                .bold()
-                .foregroundStyle(.white.opacity(0.5))
+            if family != .systemSmall {
+                Text(entry.translation)
+                    .font(DeenType.body(.regular))
+                    .foregroundStyle(DeenColor.ink)
+                    .lineLimit(3)
+            }
         }
-        .padding()
-        .containerBackground(Color(red: 0.08, green: 0.12, blue: 0.10), for: .widget)
+        .padding(16)
+        .containerBackground(DeenColor.canvas, for: .widget)
     }
 }
 
@@ -84,8 +100,8 @@ struct AyahWidget: Widget {
         StaticConfiguration(kind: kind, provider: AyahTimelineProvider()) { entry in
             AyahWidgetEntryView(entry: entry)
         }
-        .configurationDisplayName("Ayah of the Day")
-        .description("Daily Quranic verse reflection.")
-        .supportedFamilies([.systemMedium, .systemLarge])
+        .configurationDisplayName("Daily Ayah")
+        .description("Reflect on a Quranic verse on your Home Screen.")
+        .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

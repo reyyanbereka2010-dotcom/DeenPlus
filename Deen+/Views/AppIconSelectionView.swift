@@ -1,9 +1,9 @@
-//
-//  AppIconSelectionView.swift
-//  Deen+
-//
-//  Created by Reyyan Bereka on 9/9/26.
-//
+/**
+ * [INPUT]: depends on SwiftUI, AppIconManager, DeenColor, DeenType
+ * [OUTPUT]: exports AppIconSelectionView and AppIconPreviewBox
+ * [POS]: app icon selection screen under Deen+/Views/
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 
 import SwiftUI
 #if canImport(UIKit)
@@ -12,57 +12,51 @@ import UIKit
 
 struct AppIconSelectionView: View {
     @ObservedObject private var iconManager = AppIconManager.shared
-    @AppStorage("appAccentColor") private var appAccentColor: String = "emerald"
-
-    private var accent: Color {
-        AppAccentColor(rawValue: appAccentColor)?.color ?? .green
-    }
 
     var body: some View {
-        List {
-            Section {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 8) {
                 ForEach(AppIconOption.allCases) { option in
                     Button {
                         triggerHaptic()
                         iconManager.setIcon(option)
                     } label: {
-                        HStack(spacing: 16) {
-                            // Icon Preview Squircle
+                        HStack(spacing: 14) {
                             AppIconPreviewBox(option: option)
 
                             Text(option.displayName)
-                                .font(.headline)
-                                .foregroundStyle(.primary)
+                                .font(DeenType.body(iconManager.selectedOption == option ? .bold : .regular))
+                                .foregroundStyle(DeenColor.ink)
 
                             Spacer()
 
                             if iconManager.selectedOption == option {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .font(.title3)
-                                    .foregroundStyle(accent)
+                                Image(systemName: "checkmark")
+                                    .font(DeenType.body(.bold))
+                                    .foregroundStyle(DeenColor.terracotta)
                             }
                         }
-                        .padding(.vertical, 4)
+                        .padding(14)
+                        .background(DeenColor.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
                     .buttonStyle(.plain)
                 }
-            } footer: {
-                Text("Select an icon to display on your Home Screen and App Library. Each icon supports native iOS 18 Light, Dark, and Tinted customization.")
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
         }
+        .background(DeenColor.canvas.ignoresSafeArea())
         .navigationTitle("App Icon")
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private func triggerHaptic() {
         #if canImport(UIKit)
-        let generator = UIImpactFeedbackGenerator(style: .medium)
-        generator.impactOccurred()
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         #endif
     }
 }
-
-// MARK: - App Icon Preview Box Component
 
 struct AppIconPreviewBox: View {
     let option: AppIconOption
@@ -74,28 +68,16 @@ struct AppIconPreviewBox: View {
                     .resizable()
                     .aspectRatio(contentMode: .fill)
             } else {
-                // Sleek fallback preview if image asset is missing in catalog
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [Color.green.opacity(0.8), Color.blue.opacity(0.8)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
+                Rectangle()
+                    .fill(DeenColor.terracotta)
                     .overlay(
                         Image(systemName: "book.fill")
-                            .font(.title3)
-                            .foregroundStyle(.white)
+                            .font(DeenType.heading(.bold))
+                            .foregroundStyle(DeenColor.onTerracotta)
                     )
             }
         }
-        .frame(width: 54, height: 54)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(Color.primary.opacity(0.12), lineWidth: 1)
-        )
-        .shadow(color: .black.opacity(0.12), radius: 4, x: 0, y: 2)
+        .frame(width: 48, height: 48)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }

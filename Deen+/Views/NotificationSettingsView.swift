@@ -1,9 +1,9 @@
-//
-//  NotificationSettingsView.swift
-//  Deen+
-//
-//  Created by Reyyan Bereka on 7/22/26.
-//
+/**
+ * [INPUT]: depends on SwiftUI, UserNotifications, PrayerManager, NotificationManager, DeenColor, DeenType
+ * [OUTPUT]: exports NotificationSettingsView
+ * [POS]: prayer alerts and notification sound preferences under Deen+/Views/
+ * [PROTOCOL]: Update this header on change, then check AGENTS.md
+ */
 
 import SwiftUI
 import UserNotifications
@@ -24,33 +24,169 @@ struct NotificationSettingsView: View {
     @AppStorage("notif_maghrib") private var maghribEnabled: Bool = true
     @AppStorage("notif_isha") private var ishaEnabled: Bool = true
 
-    // Selected notification sound
     @AppStorage("notificationSoundOption")
     private var notificationSoundOption: String = NotificationSoundOption.adhanTakbeer.rawValue
 
-    // Toggle for in-app Athan haptic feedback
     @AppStorage("athaanHapticEnabled") private var athaanHapticEnabled: Bool = false
 
-    // State for audio previewing
     @State private var previewingOption: NotificationSoundOption? = nil
-
-    // State for test notification
     @State private var isSendingTest = false
     @State private var testSent = false
     @State private var testErrorMessage: String? = nil
     @State private var showTestErrorAlert = false
 
     var body: some View {
-        Form {
-            statusSection
-            testNotificationSection
-            soundSection
-            prayerSection
-            athanHapticSection
-            actionsSection
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 20) {
+                Text("Status")
+                    .font(DeenType.heading(.bold))
+                    .foregroundStyle(DeenColor.ink)
+
+                VStack(spacing: 12) {
+                    HStack {
+                        Text("Authorization")
+                            .font(DeenType.body(.regular))
+                            .foregroundStyle(DeenColor.ink)
+                        Spacer()
+                        Text(textForStatus(permissionStatus))
+                            .font(DeenType.body(.bold))
+                            .foregroundStyle(DeenColor.terracotta)
+                    }
+
+                    Toggle("Enable Prayer Notifications", isOn: $masterEnabled)
+                        .font(DeenType.body(.regular))
+                        .tint(DeenColor.terracotta)
+                        .onChange(of: masterEnabled) { _, newValue in
+                            if newValue {
+                                NotificationManager.shared.requestPermission()
+                                NotificationManager.shared.schedulePrayerNotifications(prayerTimes: prayerManager.prayerTimes)
+                                refreshAuthorizationStatus()
+                            } else {
+                                NotificationManager.shared.cancelPrayerNotifications()
+                            }
+                        }
+
+                    Button {
+                        triggerTestNotification()
+                    } label: {
+                        HStack {
+                            Text(isSendingTest ? "Scheduling Test..." : "Send Test Notification")
+                                .font(DeenType.body(.bold))
+                                .foregroundStyle(DeenColor.onTerracotta)
+                            Spacer()
+                            if testSent {
+                                Text("Scheduled")
+                                    .font(DeenType.label(.bold))
+                                    .foregroundStyle(DeenColor.onTerracotta)
+                            }
+                        }
+                        .padding(14)
+                        .background(DeenColor.terracotta)
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isSendingTest)
+                }
+                .padding(16)
+                .background(DeenColor.surface)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+                Text("Notification Sound")
+                    .font(DeenType.heading(.bold))
+                    .foregroundStyle(DeenColor.ink)
+
+                VStack(spacing: 8) {
+                    ForEach(NotificationSoundOption.allCases) { option in
+                        let isSelected = notificationSoundOption == option.rawValue
+                        HStack(spacing: 12) {
+                            Text(option.displayName)
+                                .font(DeenType.body(isSelected ? .bold : .regular))
+                                .foregroundStyle(isSelected ? DeenColor.terracotta : DeenColor.ink)
+
+                            Spacer()
+
+                            if option.soundFileName != nil || option == .defaultChime {
+                                Button {
+                                    togglePreview(for: option)
+                                } label: {
+                                    Image(systemName: previewingOption == option ? "stop.fill" : "play.fill")
+                                        .font(DeenType.body(.bold))
+                                        .foregroundStyle(DeenColor.terracotta)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(previewingOption == option ? "Stop audio preview" : "Play preview for \(option.displayName)")
+                            }
+
+                            if isSelected {
+                                Image(systemName: "checkmark")
+                                    .font(DeenType.body(.bold))
+                                    .foregroundStyle(DeenColor.terracotta)
+                            }
+                        }
+                        .padding(16)
+                        .background(DeenColor.surface)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            notificationSoundOption = option.rawValue
+                            updateNotifications()
+                        }
+                    }
+                }
+
+                Text("Prayers")
+                    .font(DeenType.heading(.bold))
+                    .foregroundStyle(DeenColor.ink)
+
+                VStack(spacing: 12) {
+                    Toggle("Fajr", isOn: $fajrEnabled)
+                    Toggle("Dhuhr", isOn: $dhuhrEnabled)
+                    Toggle("Asr", isOn: $asrEnabled)
+                    Toggle("Maghrib", isOn: $maghribEnabled)
+                    Toggle("Isha", isOn: $ishaEnabled)
+                    Toggle("Athan Haptic Feedback", isOn: $athaanHapticEnabled)
+                }
+                .font(DeenType.body(.regular))
+                .tint(DeenColor.terracotta)
+                .padding(16)
+                .background(DeenColor.surface)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .disabled(!masterEnabled)
+                .onChange(of: fajrEnabled) { _, _ in updateNotifications() }
+                .onChange(of: dhuhrEnabled) { _, _ in updateNotifications() }
+                .onChange(of: asrEnabled) { _, _ in updateNotifications() }
+                .onChange(of: maghribEnabled) { _, _ in updateNotifications() }
+                .onChange(of: ishaEnabled) { _, _ in updateNotifications() }
+
+                VStack(spacing: 8) {
+                    Button {
+                        NotificationManager.shared.requestPermission()
+                        refreshAuthorizationStatus()
+                    } label: {
+                        actionRow("Request Permission")
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        NotificationManager.shared.cancelPrayerNotifications()
+                    } label: {
+                        actionRow("Reset Pending Notifications")
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        openSystemSettings()
+                    } label: {
+                        actionRow("Open System Settings")
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
         }
+        .background(DeenColor.canvas.ignoresSafeArea())
         .navigationTitle("Notifications")
-        .safeAreaPadding(.bottom, 60)
         .onAppear { refreshAuthorizationStatus() }
         .onDisappear {
             NotificationManager.shared.stopPreview()
@@ -64,146 +200,16 @@ struct NotificationSettingsView: View {
         }
     }
 
-    private var statusSection: some View {
-        Section {
-            HStack {
-                Label("Authorization", systemImage: iconNameForStatus(permissionStatus))
-                    .foregroundStyle(colorForStatus(permissionStatus))
-                Spacer()
-                Text(textForStatus(permissionStatus))
-                    .foregroundStyle(.secondary)
-            }
-            Toggle("Enable Prayer Notifications", isOn: $masterEnabled)
-                .onChange(of: masterEnabled) { _, newValue in
-                    if newValue {
-                        NotificationManager.shared.requestPermission()
-                        NotificationManager.shared.schedulePrayerNotifications(prayerTimes: prayerManager.prayerTimes)
-                        refreshAuthorizationStatus()
-                    } else {
-                        NotificationManager.shared.cancelPrayerNotifications()
-                    }
-                }
-        } header: {
-            Text("Status")
+    private func actionRow(_ title: String) -> some View {
+        HStack {
+            Text(title)
+                .font(DeenType.body(.bold))
+                .foregroundStyle(DeenColor.terracotta)
+            Spacer()
         }
-    }
-
-    private var testNotificationSection: some View {
-        Section {
-            Button {
-                triggerTestNotification()
-            } label: {
-                HStack {
-                    Label(
-                        isSendingTest ? "Scheduling Test in 3s..." : "Send Test Notification (3s)",
-                        systemImage: isSendingTest ? "hourglass" : "bell.and.waveform.fill"
-                    )
-                    .foregroundStyle(isSendingTest ? Color.secondary : Color.green)
-
-                    Spacer()
-
-                    if testSent {
-                        Text("Scheduled!")
-                            .font(.caption2.bold())
-                            .foregroundStyle(.green)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(Color.green.opacity(0.14), in: Capsule())
-                    }
-                }
-            }
-            .disabled(isSendingTest)
-        } header: {
-            Text("Test Notifications")
-        }
-    }
-
-    private var soundSection: some View {
-        Section {
-            ForEach(NotificationSoundOption.allCases) { option in
-                HStack(spacing: 12) {
-                    HStack(spacing: 6) {
-                        Text(option.displayName)
-                            .font(.body)
-                            .fontWeight(notificationSoundOption == option.rawValue ? .semibold : .regular)
-                        if notificationSoundOption == option.rawValue {
-                            Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(.green)
-                        }
-                    }
-
-                    Spacer()
-
-                    if option.soundFileName != nil || option == .defaultChime {
-                        Button {
-                            togglePreview(for: option)
-                        } label: {
-                            Image(systemName: previewingOption == option ? "stop.circle.fill" : "play.circle.fill")
-                                .font(.title3)
-                                .foregroundStyle(previewingOption == option ? .red : .green)
-                        }
-                        .buttonStyle(.borderless)
-                        .accessibilityLabel(previewingOption == option ? "Stop audio preview" : "Play preview for \(option.displayName)")
-                    }
-                }
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    notificationSoundOption = option.rawValue
-                    updateNotifications()
-                }
-            }
-        } header: {
-            Text("Notification Sound")
-        }
-    }
-
-    private var prayerSection: some View {
-        Section {
-            Toggle("Fajr", isOn: $fajrEnabled)
-            Toggle("Dhuhr", isOn: $dhuhrEnabled)
-            Toggle("Asr", isOn: $asrEnabled)
-            Toggle("Maghrib", isOn: $maghribEnabled)
-            Toggle("Isha", isOn: $ishaEnabled)
-        } header: {
-            Text("Prayers")
-        }
-        .disabled(!masterEnabled)
-        .onChange(of: fajrEnabled) { _, _ in updateNotifications() }
-        .onChange(of: dhuhrEnabled) { _, _ in updateNotifications() }
-        .onChange(of: asrEnabled) { _, _ in updateNotifications() }
-        .onChange(of: maghribEnabled) { _, _ in updateNotifications() }
-        .onChange(of: ishaEnabled) { _, _ in updateNotifications() }
-    }
-
-    private var athanHapticSection: some View {
-        Section {
-            Toggle("Athan Vibration/Haptic (in-app)", isOn: $athaanHapticEnabled)
-        }
-    }
-
-    private var actionsSection: some View {
-        Section {
-            Button {
-                NotificationManager.shared.requestPermission()
-                refreshAuthorizationStatus()
-            } label: {
-                Label("Enable Notifications", systemImage: "bell.fill")
-            }
-
-            Button {
-                NotificationManager.shared.cancelPrayerNotifications()
-            } label: {
-                Label("Reset Pending Notifications", systemImage: "bell.slash.fill")
-            }
-
-            Button {
-                openSystemSettings()
-            } label: {
-                Label("Open System Settings", systemImage: "gear")
-            }
-        } header: {
-            Text("Actions")
-        }
+        .padding(16)
+        .background(DeenColor.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     private func triggerTestNotification() {
@@ -213,11 +219,6 @@ struct NotificationSettingsView: View {
             isSendingTest = false
             if success {
                 testSent = true
-                #if canImport(UIKit)
-                #if !targetEnvironment(simulator)
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                #endif
-                #endif
                 refreshAuthorizationStatus()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
                     testSent = false
@@ -270,28 +271,5 @@ struct NotificationSettingsView: View {
         case .ephemeral: return "Ephemeral"
         @unknown default: return "Unknown"
         }
-    }
-
-    private func colorForStatus(_ status: UNAuthorizationStatus) -> Color {
-        switch status {
-        case .authorized, .provisional: return .green
-        case .denied: return .red
-        default: return .secondary
-        }
-    }
-
-    private func iconNameForStatus(_ status: UNAuthorizationStatus) -> String {
-        switch status {
-        case .authorized, .provisional: return "checkmark.circle.fill"
-        case .denied: return "xmark.circle.fill"
-        default: return "questionmark.circle.fill"
-        }
-    }
-}
-
-#Preview {
-    NavigationStack {
-        NotificationSettingsView()
-            .environmentObject(PrayerManager())
     }
 }

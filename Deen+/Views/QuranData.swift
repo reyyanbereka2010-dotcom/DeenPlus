@@ -125,14 +125,14 @@ struct QuranData: Sendable {
     static func placeholderAyahs(for surahId: Int) -> [String] {
         guard let surah = surah(by: surahId), surah.ayahCount > 0 else { return [] }
         return (1...surah.ayahCount).map { ayah in
-            "\(surah.id):\(ayah) — \(surah.transliteration) • Ayah \(ayah)"
+            "\(surah.id):\(ayah), \(surah.transliteration), Ayah \(ayah)"
         }
     }
 
     /// A concise preview snippet for a surah
     static func previewLine(for surahId: Int) -> String? {
         guard let surah = surah(by: surahId) else { return nil }
-        return "\(surah.displayTitle) — \(surah.subtitle)"
+        return "\(surah.displayTitle): \(surah.subtitle)"
     }
 }
 

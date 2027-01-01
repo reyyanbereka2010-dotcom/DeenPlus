@@ -1,6 +1,8 @@
 # Xcode
 build/
 DerivedData/
+*.ipa
+*.xcarchive/
 *.moved-aside
 *.pbxuser
 !default.pbxuser
